@@ -128,6 +128,7 @@ svg{display:block;width:1.5rem;height:1.5rem}i{font-style:normal}img{display:blo
 <script src="models.js"></script>
 <script src="arsenal.js"></script>
 <script src="tac.js"></script>
+<script src="arms100.js"></script>
 <script src="bosses.js"></script>
 <script src="people.js"></script>
 <script src="skins.js"></script>
