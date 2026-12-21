@@ -1,0 +1,63 @@
+// Playing together on the same Wi-Fi. The host phone runs the monsters; guests send their position and hits. The phone side is Net.java.
+const NB = window.RazazNet, NET = { on: 0, id: 0, find: 0, rooms: {}, pl: {}, wait: 0 }; // on: 0 alone, 1 host, 2 guest
+const nn = (v, a, b) => { v = +v; return v >= a && v <= b ? v : v > b ? b : a }, f2 = v => Math.round(v * 100) / 100, txt = (v, n) => String(v ?? '').replace(/[\u0000-\u001f<>&"]/g, '').slice(0, n);
+const nsend = (m, to = -1) => { if (NET.on) NB.send(to, JSON.stringify(m)) };
+const myCard = () => ({ ver: GAME_V, n: P.name || '?', h: P.hero, o: P.outfit, k: P.hat, lv: level(), g: P.gun, a: P.att[P.gun] || {}, u: P.up[P.gun] || 0 });
+const cleanGun = c => { const g = GUNS.some(q => q.id === c.g) ? c.g : 'paint', a = {}; for (const s of SLOTS) if (c.a && ATT[c.a[s]] && ATT[c.a[s]].slot === s) a[s] = c.a[s]; return { g, a, u: Math.round(nn(c.u, 0, 3)) } };
+function addPl(i, c) {
+  dropPl(i); c = c || {}; const q = NET.pl[i] = { i, n: txt(c.n, 12) || '?', lv: Math.round(nn(c.lv, 1, 999)), ...cleanGun(c), h: HEROES.some(h => h.id === c.h) ? c.h : 'adam', o: OUTFITS[c.o] ? c.o : 'splash', k: c.k in HATS ? c.k : 'none', x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: 0, f: 0, tf: 0, r: 0, tr: 0, p: 0, hp: 100, fi: 0, w: '', seen: 0 };
+  q.m = makeHero({ hero: q.h, outfit: q.o, hat: q.k }); q.m.visible = false; sc.add(q.m); q.tag = makeTag(); q.tag.visible = false; sc.add(q.tag); armPl(q)
+}
+function armPl(q) { const h = q.m.userData.P.hand; while (h.children.length) h.remove(h.children[0]); q.gun = makeGun(q.g, q.a, q.u); h.add(q.gun) }
+function dropPl(i) { const q = NET.pl[i]; if (!q) return; for (const o of [q.m, q.tag]) { sc.remove(o); o.traverse(e => { if (e.geometry && e.isMesh && !Object.values(memo).includes(e.geometry)) e.geometry.dispose() }) } delete NET.pl[i] }
+function netClose() { if (NB) NB.close(); for (const i in NET.pl) dropPl(i); Object.assign(NET, { on: 0, id: 0, find: 0, wait: 0, rooms: {} }) }
+const team = () => 1 + Object.keys(NET.pl).length, relay = (m, from) => { for (const i in NET.pl) if (+i !== from) nsend(m, +i) };
+let nT = 0, nS = 0, nM = 0, nI = 0;
+function netTick(dt) {
+  if (!NB || !(NET.on || NET.find || NET.wait)) return; nT -= dt; if (nT > 0) return; nT = .03; let l; try { l = JSON.parse(NB.poll()) } catch (e) { return } for (const e of l) try { netEvent(e) } catch (x) { console.error(x) }
+  if (!NET.on) return; const now = performance.now(); if (now > nS) { nS = now + 80; const p = G.p; if (p) nsend({ t: 's', i: NET.id, x: f2(p.x), y: f2(p.y), z: f2(p.z), f: f2(G.face || 0), r: f2(G.run || 0), p: f2(G.pitch || 0), hp: scr === 'play' ? Math.ceil(G.hp) : 100, fi: fire ? 1 : 0, w: scr }) }
+  if (NET.on === 1 && scr === 'play' && !G.end) { if (now > nM) { nM = now + 95; nsend({ t: 'ms', l: G.ms.filter(m => !m.ok).map(m => [m.id, KN.indexOf(m.k), f2(m.x), f2(m.y), f2(m.z), f2(m.hp / m.mx), (m.slow || m.frz ? 1 : 0) + (m.fl ? 2 : 0), f2(m.o.rotation.y)]) }) } if (now > nI) { nI = now + 330; nsend({ t: 'st', c: G.clean, n: G.total, b: G.boss, h: Math.ceil(G.fh), m: f2(G.time), g: G.gems.map(q => q.id) }) } }
+}
+function netEvent(e) {
+  if (e.e === 'room') { NET.rooms[e.ip] = { n: txt(e.n, 16), c: e.c, t: performance.now() }; if (scr === 'pals') drawPals(); return }
+  if (e.e === 'up') { NET.wait = 0; NET.on = 2; return nsend({ t: 'hi', c: myCard() }) }
+  if (e.e === 'down') { const was = NET.on; netClose(); toast(t('lostHost')); if (was && scr === 'play') go('lobby'); else if (scr === 'pals') drawPals(); return }
+  if (e.e === 'out') { const q = NET.pl[e.i]; if (q) { toast(t('left', { x: q.n })); dropPl(e.i); relay({ t: 'bye', i: e.i }) } if (scr === 'pals') drawPals(); return }
+  if (e.e !== 'm') return; const m = JSON.parse(e.d); if (!m || typeof m !== 'object') return;
+  if (NET.on === 1) {
+    const i = e.i; if (m.t === 'hi') { if ((m.c || {}).ver !== GAME_V) { nsend({ t: 'ver' }, i); setTimeout(() => NB.kick(i), 800); return } addPl(i, m.c); nsend({ t: 'wel', i, pl: [[0, myCard()], ...Object.values(NET.pl).filter(q => q.i !== i).map(q => [q.i, card(q)])] }, i); relay({ t: 'new', i, c: card(NET.pl[i]) }, i); toast(t('joined', { x: NET.pl[i].n })); Au.fx('buy'); if (scr === 'pals') drawPals(); if (scr === 'play' && !G.end) nsend(goMsg(), i); return }
+    const q = NET.pl[i]; if (!q) return; m.i = i;
+    if (m.t === 's') { setPl(q, m); relay(m, i) } else if (m.t === 'gun') { Object.assign(q, cleanGun(m)); armPl(q); relay({ t: 'gun', i, g: q.g, a: q.a, u: q.u }, i) } else if (m.t === 'sh') { ghost(q, m); relay(m, i) }
+    else if (m.t === 'hit' && scr === 'play' && !G.end) { const k = G.ms.find(z => z.id === m.m); if (k) hurt(k, nn(m.d, 0, 60), { fx: ['slow', 'freeze', 'float'].includes(m.fx) ? m.fx : '', burn: m.b ? 1 : 0 }, hexc(m.c), i) } else if (m.t === 'gem') takeGem(m.g);
+    return
+  }
+  if (NET.on !== 2) return;
+  if (m.t === 'ver') { netClose(); toast(t('verDiff')); if (scr === 'pals') drawPals() } else if (m.t === 'full') { netClose(); toast(t('full')); if (scr === 'pals') drawPals() }
+  else if (m.t === 'wel') { NET.id = Math.round(nn(m.i, 1, 3)); for (const [i, c] of (m.pl || []).slice(0, 3)) addPl(Math.round(nn(i, 0, 3)), c); if (scr === 'pals') go('lobby') }
+  else if (m.t === 'new') { addPl(Math.round(nn(m.i, 0, 3)), m.c); toast(t('joined', { x: NET.pl[m.i].n })) } else if (m.t === 'bye') { const q = NET.pl[m.i]; if (q) { toast(t('left', { x: q.n })); dropPl(m.i) } }
+  else if (m.t === 's' && NET.pl[m.i]) setPl(NET.pl[m.i], m); else if (m.t === 'gun' && NET.pl[m.i]) { Object.assign(NET.pl[m.i], cleanGun(m)); armPl(NET.pl[m.i]) } else if (m.t === 'sh' && NET.pl[m.i]) ghost(NET.pl[m.i], m);
+  else if (m.t === 'go') { CUR = { map: Math.round(nn(m.map, 0, NMAP - 1)), mis: Math.round(nn(m.mis, 1, 6)), dif: Math.round(nn(m.dif, 0, 2)), gems: (m.gems || []).slice(0, 40) }; follow() } else if (m.t === 'lob') { if (scr === 'play') { const f = () => busy ? setTimeout(f, 200) : scr === 'play' && go('lobby'); f() } }
+  else if (scr !== 'play' || !G.ms) return;
+  else if (m.t === 'ms') guestMs(m.l); else if (m.t === 'mud') { if (G.mud.length < 60) G.mud.push({ x: +m.x, y: +m.y, z: +m.z, vx: +m.a, vy: +m.b, vz: +m.c, gr: +m.g, r: nn(m.r, .1, 1), t: 3, d: nn(m.d, 0, 40) }) }
+  else if (m.t === 'die') { const k = G.ms.find(z => z.id === m.m); if (k) { k.x = +m.x; k.z = +m.z; onDie(k, hexc(m.c), m.i) } } else if (m.t === 'gone') goneGem(m.g);
+  else if (m.t === 'st') { G.clean = nn(m.c, 0, 999); G.total = nn(m.n, 1, 999); if (m.b === 1 && !G.boss) bossSay(); G.boss = m.b; G.fh = nn(m.h, 0, 100); G.time = nn(m.m, 0, 999); for (const q of [...G.gems]) if (!(m.g || []).includes(q.id)) goneGem(q.id); hud() } else if (m.t === 'end') { if (!G.end) finish(m.w ? 1 : 0, m.y === 'time' ? 'time' : 'lose') }
+}
+const hexc = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#ff4f8b', card = q => ({ n: q.n, h: q.h, o: q.o, k: q.k, lv: q.lv, g: q.g, a: q.a, u: q.u }), goMsg = () => ({ t: 'go', map: CUR.map, mis: CUR.mis, dif: CUR.dif, gems: G.gems.map(q => [q.id, f2(q.x), f2(q.z)]) });
+function follow() { const f = () => { if (NET.on !== 2) return; if (busy) return setTimeout(f, 200); go('play', { label: t('m' + CUR.map) }) }; f() }
+function setPl(q, m) { q.tx = nn(m.x, -45, 45); q.ty = nn(m.y, 0, 40); q.tz = nn(m.z, -45, 45); q.tf = nn(m.f, -99, 99); q.tr = nn(m.r, 0, 1); q.p = nn(m.p, -.8, .8); q.hp = nn(m.hp, 0, 100); q.fi = m.fi ? 1 : 0; if (q.w !== m.w) { q.x = q.tx; q.z = q.tz; q.y = q.ty } q.w = m.w; q.seen = performance.now() }
+function ghost(q, m) { if (scr !== 'play' || !G.ps || G.ps.length > 120) return; const a = m.a, b = m.b; if (!Array.isArray(a) || !Array.isArray(b)) return; const k = v => nn(v, -60, 60); shoot(V3(k(a[0]), k(a[1]), k(a[2])), V3(k(b[0]), k(b[1]), k(b[2])), { ...stats(q.g, q.a, q.u) }, 0, 1) }
+function tickPl(dt) { for (const i in NET.pl) { const q = NET.pl[i], v = (scr === 'play' || scr === 'lobby') && q.w === scr && performance.now() - q.seen < 5000; const cd = Math.hypot(q.x - cam.position.x, q.y + 1.5 - cam.position.y, q.z - cam.position.z); q.m.visible = v && cd > 3; q.tag.visible = v && cd > 5; if (!v) continue; const k = Math.min(1, dt * 11); q.x += (q.tx - q.x) * k; q.y += (q.ty - q.y) * k; q.z += (q.tz - q.z) * k; q.f += angd(q.tf, q.f) * k; q.r += (q.tr - q.r) * k; q.m.position.set(q.x, q.y, q.z); q.m.rotation.set(q.hp <= 0 ? -1.45 : 0, q.f, 0); q.gun.visible = scr === 'play'; poseHero(q.m, dt, { run: q.r, air: q.y > .1 && q.ty !== q.y, pitch: q.fi ? q.p : 0, armed: scr === 'play' }); q.tag.position.set(q.x, q.y + 2.72, q.z); lodHero(q.m, cd); drawTag(q.tag, q.n, 0, scr === 'play' ? q.hp : -1, '#7fe3ff') } }
+
+/* ---------- the "play with friends" page ---------- */
+function drawPals() {
+  const b = $('palB'); b.innerHTML = ''; const el = (tag, cls, s, fn) => { const e = document.createElement(tag); e.className = cls; if (s != null) e.textContent = s; if (fn) e.onclick = () => { Au.fx('tap'); fn() }; b.append(e); return e };
+  if (!NB) return el('p', 'msg', t('netOnly')); 
+  if (NET.on) {
+    if (NET.on === 1) { const c = NB.code(); if (c) el('h2', 'code', t('roomCode', { x: c })) } el('p', '', t('players', { n: team() })); const l = el('div', 'plist'); for (const q of [{ n: P.name || '?', lv: level() }, ...Object.values(NET.pl)]) { const r = document.createElement('div'), a = document.createElement('b'), z = document.createElement('span'); a.textContent = q.n; z.textContent = t('level', { n: q.lv }); r.append(a, z); l.append(r) }
+    if (NET.on === 2) el('p', '', t('waitHost')); else { el('p', '', t('anyN')); el('button', 'big', t('startNow'), () => go('play', { label: t('m' + P.map) })) } el('button', 'pill', t('back'), () => go('lobby')); el('button', 'pill red', t('leave'), () => { netClose(); drawPals() }); return
+  }
+  el('p', '', t('anyN')); el('p', '', t('wifi')); if (!NET.find) { el('button', 'big', t('hostRoom'), () => { if (NB.host(P.name || 'Hero')) { NET.on = 1; NET.id = 0 } else toast(t('lostHost')); drawPals() }); el('button', 'big b2', t('joinRoom'), () => { NET.find = 1; NET.rooms = {}; NB.find(); drawPals() }); return }
+  const R2 = Object.entries(NET.rooms).filter(([, r]) => performance.now() - r.t < 6000); if (!R2.length) el('p', '', NET.wait ? '...' : t('searching')); for (const [ip, r] of R2) el('button', 'big', `${r.n}  ${num(r.c)}/${num(4)}`, () => { NET.wait = 1; NB.join(ip) });
+  const w = el('div', 'row'), i = document.createElement('input'); i.id = 'codeIn'; i.inputMode = 'numeric'; i.maxLength = 5; i.placeholder = t('enterCode'); i.setAttribute('aria-label', t('enterCode')); i.value = NET.typed || ''; i.oninput = () => NET.typed = i.value; const k = document.createElement('button'); k.className = 'pill'; k.textContent = t('connect'); k.onclick = () => { const v = i.value.replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/\D/g, ''); if (v) { NET.wait = 1; NB.join(v) } }; w.append(i, k); el('button', 'pill', t('back'), () => { netClose(); drawPals() })
+}
+setInterval(() => { if (scr === 'pals' && NET.find && !NET.on && document.activeElement?.id !== 'codeIn') drawPals() }, 2500);
