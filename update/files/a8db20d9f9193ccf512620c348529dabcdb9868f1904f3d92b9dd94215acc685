@@ -152,10 +152,12 @@ svg{display:block;width:1.5rem;height:1.5rem}i{font-style:normal}img{display:blo
 <script src="six.js"></script>
 <script src="i18n8.js"></script>
 <script src="i18n9.js"></script>
+<script src="i18n10.js"></script>
 <script src="gfx.js"></script>
 <script src="ride.js"></script>
 <script src="ui7.js"></script>
 <script src="drop.js"></script>
 <script src="story.js"></script>
+<script src="town.js"></script>
 </body>
 </html>
