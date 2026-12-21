@@ -1,0 +1,60 @@
+// All sound is made here with Web Audio: three looping songs and the effects.
+const Au = (() => {
+  let ac, mg, sg, noise, song = null, want = null, st = 0, next = 0, timer, bar = 0;
+  const set = { music: 1, sfx: 1 };
+  const hz = m => 440 * 2 ** ((m - 69) / 12);
+  // k kick, s snare, h hat, b bass steps (semitones over the chord root), l lead (two bars of 16 steps per chord pair)
+  const SONGS = {
+    lobby: { bpm: 112, ch: [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]], k: 'x...x...x...x...', s: '....x.......x..x', h: '..x...x...x...x.', b: [0, , , 0, , , 12, , 0, , , 7, , , 12, ,],
+      l: [76, , 79, , 84, , 79, 76, , 74, 76, , 79, , , , 72, , 76, , 81, , 79, 76, , 74, 72, , 76, , , , 77, , 81, , 84, , 81, 77, , 76, 77, , 81, , , , 79, , 83, , 86, , 83, 79, , 77, 79, , 83, , 86, ,], w: 'triangle' },
+    battle: { bpm: 140, ch: [[57, 60, 64], [53, 57, 60], [60, 64, 67], [55, 59, 62]], k: 'x...x...x...x.x.', s: '....x.......x...', h: 'x.xxx.xxx.xxx.xx', b: [0, , 0, 0, , 0, 12, , 0, , 0, 0, , 12, 0, 7],
+      l: [81, , 81, , , 84, , 83, , 81, , , 76, , 79, , 81, , 81, , , 84, , 86, , 84, , , 81, , 79, , 79, , 79, , , 84, , 83, , 79, , , 76, , 79, , 83, , 83, , , 86, , 83, , 79, , 81, 83, , 86, ,], w: 'square' },
+    boss: { bpm: 154, ch: [[50, 53, 57], [46, 50, 53], [48, 52, 55], [45, 49, 52]], k: 'x..xx..xx..xx.xx', s: '....x..x....x.xx', h: 'xxxxxxxxxxxxxxxx', b: [0, 0, 12, 0, 0, 12, 0, 12, 0, 0, 12, 0, 0, 13, 12, 7],
+      l: [74, , , 77, , , 81, , 80, , 81, , 77, , 74, , 70, , , 74, , , 77, , 76, , 77, , 74, , 70, , 72, , , 76, , , 79, , 78, , 79, , 76, , 72, , 73, , 76, , 79, , 81, , 82, , 81, , 79, , 76, ,], w: 'sawtooth' }
+  };
+  const env = (g, t, v, d) => { g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0008, t + d) };
+  function osc(out, type, f, t, d, v, f2, lp) {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    env(g, t, v, d); let n = o; if (lp) { const q = ac.createBiquadFilter(); q.type = 'lowpass'; q.frequency.setValueAtTime(lp, t); q.frequency.exponentialRampToValueAtTime(lp / 4, t + d); o.connect(q); n = q }
+    n.connect(g).connect(out); o.start(t); o.stop(t + d + .02)
+  }
+  function nz(out, t, d, v, type, f) { const s = ac.createBufferSource(), g = ac.createGain(), q = ac.createBiquadFilter(); s.buffer = noise; q.type = type; q.frequency.value = f; env(g, t, v, d); s.connect(q).connect(g).connect(out); s.start(t, Math.random() * .5, d + .02) }
+  function step(S, i, t) {
+    const q = 60 / S.bpm / 4, b = i % 16, c = S.ch[Math.floor(i / 16) % 4], part = Math.floor(i / 64) % 4;
+    if (S.k[b] === 'x') osc(mg, 'sine', 150, t, .16, .55, 42);
+    if (S.s[b] === 'x') { nz(mg, t, .13, .22, 'highpass', 1500); osc(mg, 'triangle', 220, t, .08, .16, 120) }
+    if (S.h[b] === 'x') nz(mg, t, .035, b % 4 === 2 ? .1 : .05, 'highpass', 8000);
+    const bs = S.b[b]; if (bs != null) osc(mg, 'sawtooth', hz(c[0] - 24 + bs), t, q * 1.8, .2, 0, 900);
+    if (b % 2 === (part & 1)) osc(mg, 'triangle', hz(c[(i >> 1) % 3] + 12), t, q * 1.6, .055);
+    if (b === 0 || b === 10) c.forEach(n => osc(mg, 'sawtooth', hz(n), t, q * 5, .026, 0, 2200));
+    const l = S.l[i % 64]; if (l && part !== 2) { osc(mg, S.w, hz(l), t, q * 2.6, S.w === 'triangle' ? .17 : .062, 0, 3200); if (part === 3) osc(mg, 'sine', hz(l + 12), t, q * 2, .04) }
+  }
+  function tick() {
+    if (!ac || ac.state !== 'running') return;
+    if (song !== want) { song = want; st = 0; next = ac.currentTime + .06 }
+    if (!song || !set.music) { next = ac.currentTime + .05; return }
+    if (next < ac.currentTime) next = ac.currentTime + .03;
+    while (next < ac.currentTime + .22) { step(SONGS[song], st++, next); next += 60 / SONGS[song].bpm / 4 }
+  }
+  function graph(c) {
+    ac = c; const cp = c.createDynamicsCompressor(); cp.threshold.value = -14; cp.connect(c.destination);
+    mg = c.createGain(); mg.gain.value = .55; mg.connect(cp); sg = c.createGain(); sg.gain.value = .8; sg.connect(cp);
+    noise = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+  }
+  const seq = (a, w, v, gap, d) => a.forEach((m, i) => osc(sg, w, hz(m), ac.currentTime + i * gap, d, v));
+  const FX = {
+    blip: (n, a) => osc(sg, 'triangle', 260 + a * 55 + Math.random() * 60, n, .07, .1),
+    tap: n => osc(sg, 'sine', 620, n, .06, .14, 900), no: n => osc(sg, 'triangle', 220, n, .22, .2, 140), whoosh: n => { nz(sg, n, .5, .22, 'bandpass', 900); osc(sg, 'sine', 180, n, .45, .1, 700) },
+    shot: (n, g) => ({ water: () => nz(sg, n, .06, .09, 'bandpass', 2400), bubble: () => osc(sg, 'sine', 300, n, .12, .16, 900), rocket: () => { nz(sg, n, .35, .25, 'lowpass', 900); osc(sg, 'sawtooth', 120, n, .3, .08, 500) }, vac: () => nz(sg, n, .1, .07, 'bandpass', 500), ice: () => osc(sg, 'triangle', 1400, n, .1, .09, 700), storm: () => osc(sg, 'square', 500, n, .05, .04, 200) }[g] || (() => { osc(sg, 'triangle', 460, n, .1, .16, 150); nz(sg, n, .05, .07, 'highpass', 2500) }))(),
+    hit: n => osc(sg, 'sine', 280, n, .09, .15, 560), boom: n => { nz(sg, n, .4, .3, 'lowpass', 700); osc(sg, 'sine', 130, n, .35, .35, 40) }, clean: () => seq([72, 76, 79, 84], 'triangle', .2, .06, .16), coin: () => seq([83, 88], 'square', .05, .07, .14),
+    ouch: n => osc(sg, 'triangle', 330, n, .3, .25, 110), jump: n => osc(sg, 'sine', 280, n, .2, .16, 760), pad: n => osc(sg, 'sine', 200, n, .4, .22, 1300), buy: () => seq([76, 79, 83, 88], 'triangle', .18, .07, .2), equip: n => { osc(sg, 'square', 340, n, .05, .07); osc(sg, 'square', 680, n + .07, .07, .07) },
+    win: () => seq([72, 76, 79, 84, 79, 84, 88], 'triangle', .22, .12, .3), lose: () => seq([67, 64, 60], 'triangle', .18, .18, .3), roar: n => { osc(sg, 'sawtooth', 130, n, .8, .2, 55, 700); nz(sg, n, .7, .12, 'lowpass', 500) }
+  };
+  return {
+    set, SONGS,
+    wake() { try { if (!ac) { graph(new (window.AudioContext || window.webkitAudioContext)()); timer = setInterval(tick, 45) } if (ac.state === 'suspended' && !document.hidden) ac.resume() } catch (e) { } },
+    sleep() { if (ac) ac.suspend() }, song(n) { want = n }, get playing() { return song },
+    fx(n, a) { if (!ac || ac.state !== 'running' || !set.sfx) return; FX[n](ac.currentTime, a) },
+    async test(n, sec) { const old = [ac, mg, sg, noise], c = new OfflineAudioContext(1, 22050 * sec, 22050); graph(c); const S = SONGS[n], q = 60 / S.bpm / 4; for (let i = 0; i * q < sec; i++) step(S, i, i * q); const r = (await c.startRendering()).getChannelData(0);[ac, mg, sg, noise] = old; let p = 0, e = 0; for (const x of r) { p = Math.max(p, Math.abs(x)); e += x * x } return { peak: +p.toFixed(2), rms: +Math.sqrt(e / r.length).toFixed(3) } }
+  }
+})();
