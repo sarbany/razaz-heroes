@@ -1,0 +1,13 @@
+// Strings for choosing how hard a match is.
+const KEYS7 = 'dfT|df0|df1|df2|dx0|dx1|dx2'.split('|'), S7 = {
+ar: 'الصعوبة|سهل|وسط|صعب|الخصم أبطأ وتصويبك بيساعدك|لعب متوازن|الخصم سريع ودقيق، والكوينات أكتر',
+en: 'Difficulty|Easy|Medium|Hard|Slower rivals and more help aiming|A balanced match|Fast, sharp rivals and more coins',
+fr: 'Difficulté|Facile|Moyen|Difficile|Rivaux plus lents et visée aidée|Match équilibré|Rivaux rapides et précis, plus de pièces',
+es: 'Dificultad|Fácil|Medio|Difícil|Rivales más lentos y ayuda al apuntar|Partida equilibrada|Rivales rápidos y precisos, más monedas',
+pt: 'Dificuldade|Fácil|Médio|Difícil|Rivais mais lentos e ajuda na mira|Partida equilibrada|Rivais rápidos e certeiros, mais moedas',
+tr: 'Zorluk|Kolay|Orta|Zor|Rakipler yavaş, nişan yardımı var|Dengeli maç|Hızlı ve keskin rakipler, daha çok para',
+ru: 'Сложность|Легко|Средне|Сложно|Соперники медленнее, прицел помогает|Равный матч|Быстрые и меткие соперники, больше монет',
+id: 'Kesulitan|Mudah|Sedang|Sulit|Lawan lebih lambat dan bidikan dibantu|Permainan seimbang|Lawan cepat dan jitu, koin lebih banyak',
+ja: 'むずかしさ|かんたん|ふつう|むずかしい|あいてがゆっくり、ねらいもお助け|ちょうどいい試合|あいては速くて正確、コインも多い',
+ko: '난이도|쉬움|보통|어려움|상대가 느리고 조준을 도와줘요|균형 잡힌 경기|상대가 빠르고 정확해요, 코인은 더 많아요'
+}; for (const l in S7) { const a = S7[l].split('|'); KEYS7.forEach((k, i) => STR[l][k] = a[i]) }
