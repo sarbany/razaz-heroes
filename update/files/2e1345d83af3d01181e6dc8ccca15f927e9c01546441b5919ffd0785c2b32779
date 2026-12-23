@@ -100,7 +100,7 @@ function life8(W) {
   const P = Z8.ppl = [], add = (o, x, z, f, extra) => { const m = mk(o); m.position.set(x, 0, z); m.rotation.y = f; W.add(m); const c = { x, z, r: .42, h: 99 }; world.col.push(c); const q = { m, x, z, f, c, v: 0, ...extra }; P.push(q); return q };
   const free = (x, z) => !world.nav[cell(x, z)] && world.near(x, z) > .8;
   const nW = gx('life') ? 6 : 4; for (let i = 0; i < nW; i++) { let x = 0, z = 22; for (let t = 0; t < 40; t++) { const a = r() * 6.283, d = 19.5 + r() * 4.5; x = Math.sin(a) * d; z = Math.cos(a) * d; if (free(x, z)) break } add(i + 3, x, z, r() * 6.283, { k: 'walk', path: [], wt: r() * 3, sp: 1.15 + r() * .35, bal: i % 2 ? BAL8[i % 7] : null }) }
-  add(9, -6.5, 8.05, PI, { k: 'sit' }); add(10, 6.5, -6.55, 0, { k: 'sit' });
+  add(9, -6.5, 8, PI, { k: 'sit', sz: Z8.sitZ ?? .25 }); add(10, 6.5, -6.5, 0, { k: 'sit', sz: -(Z8.sitZ ?? .25) });
   const DN = (typeof DANCES !== 'undefined' && DANCES.length ? DANCES : ['chicken']); add(11, 3.2, 9.6, PI + .3, { k: 'dance', dn: DN[1 % DN.length] }); add(12, 4.6, 10.4, PI - .2, { k: 'dance', dn: DN[3 % DN.length] });
   { const K = new Kit(), g = new T.Group(); K.cube('plate', 1.9, 0, 10.9, .6, .95, .5, '#1d2028', 1); K.build(g); W.add(g); const sp = new Build(); for (const [y, s] of [[.27, .17], [.66, .11]]) sp.add(cyl(1, 1, 18), '#555b66', 1.9, y, 10.64, PI / 2, 0, 0, s, .04, s).add(sph(10), '#22252c', 1.9, y, 10.63, 0, 0, 0, s * .55, s * .55, .05); W.add(sp.mesh(shiny)) }
   const v = add(13, 4.3, -9.4, -.6, { k: 'sell' }); Z8.sell = v;
@@ -134,7 +134,7 @@ function tick8(dt) {
     else if (q.k === 'sit') { o = { sit: 1, wave: d < 3.2 }; if (d < 5) q.f = (q.z > 0 ? PI : 0) + clamp(angd(Math.atan2(p.x - q.x, p.z - q.z), q.z > 0 ? PI : 0), -.6, .6) }
     else if (q.k === 'dance') o = { dance: q.dn };
     else { o = { v: 0, wave: d < 5 && d > 1.5 }; if (d < 7) q.f += angd(Math.atan2(p.x - q.x, p.z - q.z), q.f) * Math.min(1, 4 * dt) }
-    q.m.position.set(q.x, q.k === 'sit' ? (Z8.sitY ?? .02) : 0, q.z); q.m.rotation.y = q.f; lodHero(q.m, cd); if (cd < 32 || (Z8.fr & 3) === 0) poseHero(q.m, cd < 32 ? dt : dt * 4, o)
+    q.k === 'sit' ? q.m.position.set(q.x + (q.sx || 0), .5 - (q.m.userData.H ? q.m.userData.H.j[0][1] : .72) + (Z8.sitY ?? 0), q.z + (q.sz || 0)) : q.m.position.set(q.x, 0, q.z); q.m.rotation.y = q.f; lodHero(q.m, cd); if (cd < 32 || (Z8.fr & 3) === 0) poseHero(q.m, cd < 32 ? dt : dt * 4, o)
   }
   // balloons
   if (Z8.bal) { const { BL, bm, sg } = Z8.bal, a = sg.attributes.position.array; BL.forEach((b, i) => { const w = b.who, sx = Math.sin(w.f), sz = Math.cos(w.f), hx = w.x + (b.one ? sz * .32 + sx * .05 : sx * .25), hz = w.z + (b.one ? -sx * .32 + sz * .05 : sz * .25), hy = b.one ? .95 : 1.25, bx = hx + b.ox + Math.sin(tm * 1.3 + i) * .08 - (b.one ? sx * w.v * .25 : 0), bz = hz + b.oz + Math.cos(tm * 1.1 + i * 2) * .08 - (b.one ? sz * w.v * .25 : 0), by = b.oy + Math.sin(tm * 1.7 + i) * .06; MX8.compose(VV8.set(bx, by, bz), QA8.setFromEuler(EU8.set(Math.sin(tm + i) * .1, i, Math.cos(tm * .8 + i) * .1)), SC8.set(.24, .27, .24)); bm.setMatrixAt(i, MX8); a.set([hx, hy, hz, bx, by - .31, bz], i * 6) }); bm.instanceMatrix.needsUpdate = true; sg.attributes.position.needsUpdate = true }

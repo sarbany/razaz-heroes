@@ -169,5 +169,7 @@ svg{display:block;width:1.5rem;height:1.5rem}i{font-style:normal}img{display:blo
 <script src="souk9.js"></script>
 <script src="tower9.js"></script>
 <script src="online9.js"></script>
+<script src="fix9.js"></script>
+<script src="chal9.js"></script>
 </body>
 </html>
