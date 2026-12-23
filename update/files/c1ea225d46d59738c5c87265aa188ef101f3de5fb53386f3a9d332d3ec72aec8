@@ -1,0 +1,49 @@
+// 8.8 Ultra graphics: sun rays, sharper picture, deeper soft shadows in corners, sharper shadows,
+// 3D clouds, dust shining in the sun, glossy wet paint that stays where drops land, and softer warm skin.
+// One switch ("ultra") on the graphics page. Strong phones start with it on; it turns itself off if the game gets slow.
+GXK.push('ultra'); GXW.push(3);
+const UL9 = { on: -1, cl: null, du: null, isM: null, isO: null, sh: 0, t: 0, an: 0, slow: 0 };
+const ulOn = () => gx('ultra') && FX6.lv > 1;
+
+/* soft round cloud picture, drawn once */
+function ulCloudTex() { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); const blob = (cx, cy, r, a) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(.55, `rgba(255,255,255,${a * .7})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill() };
+  for (let i = 0; i < 22; i++) { const u = i / 21; blob(40 + u * 176 + (Math.random() - .5) * 20, 74 - Math.sin(u * PI) * 22 + (Math.random() - .5) * 12, 24 + Math.sin(u * PI) * 26 + Math.random() * 10, .55) }
+  // a little shade underneath so they look round
+  const g = x.createLinearGradient(0, 30, 0, 128); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(70,90,130,.35)'); x.globalCompositeOperation = 'source-atop'; x.fillStyle = g; x.fillRect(0, 0, 256, 128);
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t }
+function ulClouds() { const G0 = new T.Group(), tx = ulCloudTex(); G0.userData.m = []; for (let i = 0; i < 16; i++) { const m = new T.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, fog: false, opacity: .9 }), s = new T.Sprite(m), a = i / 16 * PI * 2 + Math.random() * .3, r = 170 + Math.random() * 70, w = 60 + Math.random() * 60; s.position.set(Math.cos(a) * r, 55 + Math.random() * 55, Math.sin(a) * r); s.scale.set(w, w * .5, 1); s.renderOrder = -5; G0.add(s); G0.userData.m.push(m) } return G0 }
+
+/* dust that floats and shines in the sunlight near the camera */
+function ulDust() { const N = 260, p = new Float32Array(N * 3); for (let i = 0; i < N; i++) { p[i * 3] = (Math.random() - .5) * 24; p[i * 3 + 1] = Math.random() * 6; p[i * 3 + 2] = (Math.random() - .5) * 24 } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3));
+  const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), r = x.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, 'rgba(255,250,230,1)'); r.addColorStop(1, 'rgba(255,250,230,0)'); x.fillStyle = r; x.fillRect(0, 0, 32, 32);
+  const m = new T.PointsMaterial({ size: .07, map: new T.CanvasTexture(c), transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .55, color: '#fff3d0' }), q = new T.Points(g, m); q.frustumCulled = false; return q }
+
+const ulV = new T.Vector3(), ulD = new T.Vector3(), ulF = new T.Vector3();
+function ulTick(dt) {
+  const on = ulOn(), real = world && world.real;
+  if (on !== UL9.on) { UL9.on = on; ulSwitch(on) }
+  TN9.sk.value = on ? .15 : 0;
+  // sun position on the screen, for the rays
+  ulD.copy(sun.position).sub(sun.target.position).normalize(); cam.getWorldDirection(ulF);
+  if (ulF.dot(ulD) > .05) { ulV.copy(cam.position).addScaledVector(ulD, 300).project(cam); FX6.sp.set((ulV.x + 1) / 2, (ulV.y + 1) / 2) } else FX6.sp.set(-9, -9);
+  FX6.sc.copy(sun.color).multiplyScalar(Math.min(1.2, sun.intensity / 3)); FX6.ul = on ? 1 : 0;
+  if (!UL9.cl) return;
+  const show = on && real && scr !== 'hero' && scr !== 'wear' && scr !== 'guns'; UL9.cl.visible = show; UL9.du.visible = show && sun.intensity > 1.4;
+  if (show) { UL9.t += dt; UL9.cl.position.set(cam.position.x, 0, cam.position.z); UL9.cl.rotation.y = UL9.t * .004; const k = Math.min(1, sky.intensity / 1.4); for (const m of UL9.cl.userData.m) m.color.setRGB(.55 + .45 * k, .58 + .42 * k, .66 + .34 * k).lerp(sun.color, .18);
+    const P0 = UL9.du.geometry.attributes.position, a = P0.array, c = cam.position; for (let i = 0; i < a.length; i += 3) { a[i] += Math.sin(UL9.t * .6 + i) * dt * .12; a[i + 1] += Math.cos(UL9.t * .45 + i * .7) * dt * .08; a[i + 2] += dt * .1;
+      let dx = a[i] - c.x, dz = a[i + 2] - c.z; if (dx > 12) a[i] -= 24; if (dx < -12) a[i] += 24; if (dz > 12) a[i + 2] -= 24; if (dz < -12) a[i + 2] += 24; if (a[i + 1] < 0) a[i + 1] += 6; if (a[i + 1] > 6) a[i + 1] -= 6 } P0.needsUpdate = true; UL9.du.material.size = .07 * (1 + .2 * Math.sin(UL9.t * 2)) }
+  // drops of paint leave little wet stains where they land
+  if (on && scr === 'play' && G.fx) for (const f of G.fx) if (!f.l9 && f.y <= .06 && typeof f.c === 'string') { f.l9 = 1; if (Math.random() < .3) decal(f.x, f.z, f.c, f.s * 2.2 + .12) }
+  // crisper ground textures
+  if (on && (UL9.an += dt) > 4) { UL9.an = 0; const mx = Math.min(16, rd.capabilities.getMaxAnisotropy()); const fix = t => { if (t && t.isTexture && t.anisotropy < mx) { t.anisotropy = mx; t.needsUpdate = true } }; sc.traverse(o => { const m = o.material; if (!m) return; for (const q of Array.isArray(m) ? m : [m]) { fix(q.map); fix(q.normalMap); fix(q.roughnessMap) } }) }
+}
+function ulSwitch(on) {
+  if (!UL9.cl) { UL9.cl = ulClouds(); UL9.du = ulDust(); sc.add(UL9.cl, UL9.du); UL9.isO = IS.material; UL9.isM = new T.MeshStandardMaterial({ roughness: .16, metalness: 0, envMapIntensity: 1.1, polygonOffset: true, polygonOffsetFactor: -2 }) }
+  IS.material = on ? UL9.isM : UL9.isO;
+  const s = on ? 2048 : 1024; if (sun.shadow.mapSize.x !== s) { sun.shadow.mapSize.set(s, s); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null } }
+  const want = Math.min(devicePixelRatio || 1, on ? 2 : 1.75); if (on && PR < want) { PR = want; fit() }
+}
+{ const d0 = FX6.draw; let t0 = performance.now(); FX6.draw = (s, c) => { if (s === sc) { const n = performance.now(), dt = Math.min(.1, (n - t0) / 1000); t0 = n; try { ulTick(dt) } catch (e) { } } d0(s, c) } }
+// if the game gets slow with ultra on, ultra switches itself off first (before anything else is lowered)
+{ const dn = FX6.down; FX6.down = () => { if (ulOn()) { if (!A.gx) A.gx = Object.fromEntries(GXK.map(q => [q, gx(q) ? 1 : 0])); A.gx.ultra = 0; save(); return 1 } return dn() } }
+{ const N = { ar: { gx_ultra: 'ألترا: أشعة شمس وسحاب ودهان بيلمع' }, en: { gx_ultra: 'Ultra: sun rays, clouds, shiny paint' } }; for (const l in STR) Object.assign(STR[l], N[l] || N.en) }

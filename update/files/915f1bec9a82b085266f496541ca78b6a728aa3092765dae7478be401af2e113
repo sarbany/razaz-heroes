@@ -172,5 +172,6 @@ svg{display:block;width:1.5rem;height:1.5rem}i{font-style:normal}img{display:blo
 <script src="fix9.js"></script>
 <script src="chal9.js"></script>
 <script src="toon9.js"></script>
+<script src="ultra9.js"></script>
 </body>
 </html>
