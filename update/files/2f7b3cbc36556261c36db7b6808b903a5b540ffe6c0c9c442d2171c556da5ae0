@@ -1,4 +1,4 @@
-// Built from src9/ by pack9.sh: tower9 online9 fix9 chal9 mxpic mx9 toon9 ultra9 pets9 fount9 cloth9 tex9 sfx9d sfx9 acct9 locker9 fix92 modes9 guns10d guns10 pets10 snd10d snd10 vo10d vo10 fix98 cf10 cfnet10 pubg10
+// Built from src9/ by pack9.sh: tower9 online9 fix9 chal9 mxpic mx9 toon9 ultra9 pets9 fount9 cloth9 tex9 sfx9d sfx9 acct9 locker9 fix92 modes9 guns10d guns10 pets10 snd10d snd10 vo10d vo10 fix98 cf10 cfnet10 pubg10 nopet10
 ;// ===== tower9.js =====
 /* ---------- 8.3: the jump tower: platforms spiralling up over the plaza, each level a little harder, a prize at every checkpoint ---------- */
 { const S = { ar: 'برج النط|مستوى {n} من {m}|انزل|عدّيت مستوى {n}! +{c}|رجعت لآخر علامة|خلّصت البرج كله! بطل!|اطلع البرج', en: 'Jump Tower|Level {n} of {m}|Leave|Level {n} done! +{c}|Back to your last flag|You beat the whole tower! Champion!|Climb the tower', fr: 'Tour des sauts|Niveau {n} sur {m}|Sortir|Niveau {n} réussi ! +{c}|Retour au dernier drapeau|Tour terminée ! Champion !|Monter', es: 'Torre de saltos|Nivel {n} de {m}|Salir|¡Nivel {n} superado! +{c}|De vuelta a tu última bandera|¡Torre completa! ¡Campeón!|Subir', pt: 'Torre de pulos|Nível {n} de {m}|Sair|Nível {n} concluído! +{c}|De volta à última bandeira|Torre completa! Campeão!|Subir', tr: 'Zıplama Kulesi|Seviye {n}/{m}|Çık|Seviye {n} tamam! +{c}|Son bayrağa döndün|Kuleyi bitirdin! Şampiyon!|Tırman', ru: 'Башня прыжков|Уровень {n} из {m}|Выйти|Уровень {n} пройден! +{c}|Назад к последнему флагу|Башня пройдена! Чемпион!|Залезть', id: 'Menara Lompat|Level {n} dari {m}|Keluar|Level {n} selesai! +{c}|Kembali ke bendera terakhir|Menara selesai! Juara!|Naik', ja: 'ジャンプタワー|レベル {n}/{m}|おりる|レベル {n} クリア！+{c}|さいごのはたにもどったよ|タワーぜんぶクリア！チャンピオン！|のぼる', ko: '점프 타워|레벨 {n}/{m}|나가기|레벨 {n} 통과! +{c}|마지막 깃발로 돌아왔어요|타워를 다 깼어요! 챔피언!|올라가기' }; for (const l in STR) { const a = (S[l] || S.en).split('|');['obT', 'obLv', 'obOut', 'obWin', 'obFall', 'obAll', 'obGo'].forEach((k, i) => STR[l][k] = a[i]) } }
@@ -1019,18 +1019,18 @@ $('ctl').insertAdjacentHTML('beforeend', `
 <button id="runL" class="cb" aria-label="Auto-run">${SVG9('<path d="M20 30V10M12 17l8-8 8 8"/><rect x="13" y="24" width="14" height="10" rx="2" fill="#fff" stroke="none"/>')}</button>
 <div id="slots9"></div><div id="cmp9"><div id="cmpI9"></div><i></i></div><div id="ak9"></div>`);
 document.head.insertAdjacentHTML('beforeend', `<style>
-body.pg9 #fire{right:2.6rem!important;bottom:9.6rem!important;width:7.8rem!important;height:7.8rem!important}
-body.pg9 #ads{right:11.6rem!important;bottom:15.4rem!important;width:4.6rem;height:4.6rem}
-body.pg9 #jump{right:2.4rem;bottom:18.8rem;width:4.8rem;height:4.8rem}
-body.pg9 #duck{right:10.6rem;bottom:1.4rem;width:4.8rem;height:4.8rem}
-body.pg9 #rld{right:17rem;bottom:9.6rem}
-body.pg9 #nade{right:18.4rem;bottom:1.6rem}
-body.pg9 #pwr{right:17.6rem;bottom:15.4rem}
-body.pg9 #mch{right:22.6rem;bottom:13rem}
-body.pg9 #vw{right:11rem;bottom:21.6rem;width:3.8rem;height:3.8rem}
+body.bmx10 #fire{right:2.6rem!important;bottom:9.6rem!important;width:7.8rem!important;height:7.8rem!important}
+body.bmx10 #ads{right:11.6rem!important;bottom:15.4rem!important;width:4.6rem;height:4.6rem}
+body.bmx10 #jump{right:2.4rem;bottom:18.8rem;width:4.8rem;height:4.8rem}
+body.bmx10 #duck{right:10.6rem;bottom:1.4rem;width:4.8rem;height:4.8rem}
+body.bmx10 #rld{right:17rem;bottom:9.6rem}
+body.bmx10 #nade{right:18.4rem;bottom:1.6rem}
+body.bmx10 #pwr{right:17.6rem;bottom:15.4rem}
+body.bmx10 #mch{right:22.6rem;bottom:13rem}
+body.bmx10 #vw{right:11rem;bottom:21.6rem;width:3.8rem;height:3.8rem}
 #fireL,#prn,#pkL,#pkR,#runL,#slots9,#cmp9,#ak9{display:none}
-#ctl.fight #fireL,#ctl.fight #prn,#ctl.fight #pkL,#ctl.fight #pkR,#ctl.fight #runL{display:grid}
-#ctl.fight #slots9,#ctl.fight #ak9{display:flex}#ctl.fight #cmp9{display:block}
+body.bmx10 #fireL,body.bmx10 #prn,body.bmx10 #pkL,body.bmx10 #pkR,body.bmx10 #runL{display:grid}
+body.bmx10 #slots9,body.bmx10 #ak9{display:flex}body.bmx10 #cmp9{display:block}
 #fireL{left:3.2rem;top:20%;width:5.8rem;height:5.8rem;background:radial-gradient(closest-side,rgba(255,122,31,.85) 78%,transparent 79%),rgba(10,14,20,.35)}#fireL svg{width:2.6rem;height:2.6rem}
 #prn{right:3.6rem;bottom:1.4rem;width:4.8rem;height:4.8rem}#prn.on,#duck.on9,#runL.on,.pk9.on{background:rgba(255,154,46,.85)!important}
 .pk9{width:3.8rem;height:3.8rem;top:44%}.pk9 b{position:absolute;bottom:-.2rem;right:-.1rem;font:900 .8rem sans-serif;color:#fff;background:#000a;border-radius:.3rem;padding:0 .2rem}
@@ -1084,9 +1084,15 @@ $('slots9').addEventListener('pointerdown', e => { const b = e.target.closest('b
 
 /* ---------- compass and alive / kills ---------- */
 { const D = ['N', '15', '30', 'NE', '60', '75', 'E', '105', '120', 'SE', '150', '165', 'S', '195', '210', 'SW', '240', '255', 'W', '285', '300', 'NW', '330', '345']; $('cmpI9').innerHTML = [...D, ...D, ...D].map(x => `<span class="${/[A-Z]/.test(x) ? 'c' : ''}">${x}</span>`).join('') }
-function hud9() { const on = scr === 'play' && !G.car; $('play').classList.toggle('fight9', on); document.body.classList.toggle('pg9', on); if (!on) { $('play').classList.remove('pick9'); return }
+function hud9() { const on = scr === 'play' && !G.car && !G.para && !(G.dp > 0) && !G.mech; $('play').classList.toggle('fight9', on); document.body.classList.toggle('bmx10', on); if (!on) { $('play').classList.remove('pick9'); return }
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 10, deg = ((-G.yaw * 180 / PI) % 360 + 360) % 360, w = 2 * rem; $('cmpI9').style.transform = `translateX(${12 * rem - (24 + deg / 15) * w - w / 2}px)`;
   const al = [...(G.ms || []), ...(G.al || [])].filter(m => m.k === 'bot' && !m.ok).length + (G.down ? 0 : 1) + Object.values(NET.pl || {}).filter(q => q.w === 'play' && q.hp > 0).length;
   const h = `<span>${t('alive9')}<b>${num(al)}</b></span><span>${t('kill9')}<b>${num(G.mine || 0)}</b></span>`; if ($('ak9').dataset.h !== h) { $('ak9').dataset.h = h; $('ak9').innerHTML = h } drawSlots9() }
 { const f0 = frame; frame = function (n) { f0(n); try { hud9() } catch (e) { } } }
+
+;// ===== nopet10.js =====
+// 10.3 No more pets: the pet tab is gone and no animal walks with you (the player's choice).
+document.head.insertAdjacentHTML('beforeend', '<style>[data-w="pet"]{display:none!important}</style>');
+petTick = function () { if (typeof PT !== 'undefined' && PT) petOff() };
+if (typeof wTab !== 'undefined' && wTab === 'pet') wTab = 'outfits';
 
