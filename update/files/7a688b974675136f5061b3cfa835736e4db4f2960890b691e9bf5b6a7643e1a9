@@ -1,0 +1,39 @@
+// 8.7 Cartoon look like Fortnite: brighter colours, a soft light on the edges and a thin dark line around every character.
+// It is one switch on the graphics page ("toon"); weak phones start with it off.
+GXK.push('toon'); GXW.push(1);
+const TN9 = { rim: { value: new T.Color('#cfe6ff').multiplyScalar(.42) }, sat: { value: 1.16 }, w: .011 };
+const OUT9 = new T.MeshBasicMaterial({ color: '#1b1430', side: T.BackSide });
+OUT9.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <skinning_vertex>', `#include <skinning_vertex>
+  #ifdef USE_SKINNING
+    transformed += normalize(objectNormal) * ${TN9.w.toFixed(4)};
+  #else
+    transformed += normalize(normal) * ${TN9.w.toFixed(4)};
+  #endif`) };
+OUT9.customProgramCacheKey = () => 'out9';
+function tnMat(m) {
+  if (!m || !m.isMeshStandardMaterial || m.userData.t9) return; m.userData.t9 = 1; const b0 = m.onBeforeCompile, k0 = m.customProgramCacheKey;
+  m.onBeforeCompile = function (s, r) { if (b0) b0.call(this, s, r); s.uniforms.uRim9 = TN9.rim; s.uniforms.uSat9 = TN9.sat;
+    s.fragmentShader = 'uniform vec3 uRim9;\nuniform float uSat9;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `float rim9 = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 2.6);
+  outgoingLight = mix(vec3(dot(outgoingLight, vec3(.299, .587, .114))), outgoingLight, uSat9) + uRim9 * rim9;
+  #include <opaque_fragment>`) };
+  m.customProgramCacheKey = function () { return (k0 ? k0.call(this) : '') + 't9' }; m.needsUpdate = true
+}
+const TNO9 = ['limb', 'sho', 't01', 't02', 't04', 't05', 'tun', 'wrk'];
+function toon9(h) {
+  if (!h || h.userData.tn9) return h; h.userData.tn9 = 1; const add = [];
+  h.traverse(q => { if (!q.isMesh || q.userData.o9) return; const ms = Array.isArray(q.material) ? q.material : [q.material]; ms.forEach(tnMat);
+    const m = ms[0]; if (!m || m.transparent || m.alphaTest > 0 || m === OUT9) return;
+    if (q.isSkinnedMesh) { if (TNO9.includes(q.userData.nm)) add.push(q) } else if (q.geometry && q.geometry.attributes.normal && q.geometry.attributes.position.count > 20) add.push(q) });
+  for (const q of add) { let o; if (q.isSkinnedMesh) { o = new T.SkinnedMesh(q.geometry, OUT9); o.bind(q.skeleton, q.bindMatrix); o.boundingSphere = q.boundingSphere; if (q.userData.g) o.userData.g = q.userData.g; o.frustumCulled = q.frustumCulled } else o = new T.Mesh(q.geometry, OUT9);
+    o.userData.o9 = 1; o.userData.nm = 'o9'; o.castShadow = false; o.receiveShadow = false; o.renderOrder = -1; (q.isSkinnedMesh ? q.parent : q).add(o) }
+  return h
+}
+function tnLive() { const on = gx('toon'); OUT9.visible = on; TN9.rim.value.set(on ? '#cfe6ff' : '#000000').multiplyScalar(on ? .42 : 0); TN9.sat.value = on ? 1.16 : 1 }
+{ const m0 = makeHero; makeHero = o => toon9(m0(o)) }
+{ const g0 = gxLive; gxLive = function () { g0(); tnLive() } }
+tnLive();
+// a hero's head shots on the wardrobe page skip the line: it looks too heavy that small
+{ const h0 = lodHero; lodHero = (h, d) => { h0(h, d); const f = d > 14; if (h.userData.tf9 !== f) { h.userData.tf9 = f; h.traverse(c => { if (c.userData.o9) c.visible = !f }) } } }
+// names for the new dances (and new names for two old ones)
+{ const N = { ar: { d_charl: 'الهيب هوب', d_charl2: 'الروبوت', d_wave: 'الموجة', d_samba: 'السامبا', d_runman: 'الرانينج مان', d_yay: 'الهيصة', gx_toon: 'شكل كرتون زي فورتنايت' }, en: { d_charl: 'Hip Hop', d_charl2: 'Robot', d_wave: 'Wave', d_samba: 'Samba', d_runman: 'Running Man', d_yay: 'Hooray', gx_toon: 'Cartoon look' } };
+  for (const l in STR) Object.assign(STR[l], N[l] || N.en) }
