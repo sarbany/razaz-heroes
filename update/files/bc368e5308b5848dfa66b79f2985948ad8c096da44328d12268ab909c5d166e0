@@ -1,4 +1,4 @@
-// Built from src9/ by pack9.sh: tower9 online9 fix9 chal9 mxpic mx9 toon9 ultra9 pets9 fount9 cloth9 tex9 sfx9d sfx9 acct9 locker9 fix92 modes9 guns10d guns10 pets10 snd10d snd10 vo10d vo10 fix98 cf10 cfnet10
+// Built from src9/ by pack9.sh: tower9 online9 fix9 chal9 mxpic mx9 toon9 ultra9 pets9 fount9 cloth9 tex9 sfx9d sfx9 acct9 locker9 fix92 modes9 guns10d guns10 pets10 snd10d snd10 vo10d vo10 fix98 cf10 cfnet10 pubg10
 ;// ===== tower9.js =====
 /* ---------- 8.3: the jump tower: platforms spiralling up over the plaza, each level a little harder, a prize at every checkpoint ---------- */
 { const S = { ar: 'برج النط|مستوى {n} من {m}|انزل|عدّيت مستوى {n}! +{c}|رجعت لآخر علامة|خلّصت البرج كله! بطل!|اطلع البرج', en: 'Jump Tower|Level {n} of {m}|Leave|Level {n} done! +{c}|Back to your last flag|You beat the whole tower! Champion!|Climb the tower', fr: 'Tour des sauts|Niveau {n} sur {m}|Sortir|Niveau {n} réussi ! +{c}|Retour au dernier drapeau|Tour terminée ! Champion !|Monter', es: 'Torre de saltos|Nivel {n} de {m}|Salir|¡Nivel {n} superado! +{c}|De vuelta a tu última bandera|¡Torre completa! ¡Campeón!|Subir', pt: 'Torre de pulos|Nível {n} de {m}|Sair|Nível {n} concluído! +{c}|De volta à última bandeira|Torre completa! Campeão!|Subir', tr: 'Zıplama Kulesi|Seviye {n}/{m}|Çık|Seviye {n} tamam! +{c}|Son bayrağa döndün|Kuleyi bitirdin! Şampiyon!|Tırman', ru: 'Башня прыжков|Уровень {n} из {m}|Выйти|Уровень {n} пройден! +{c}|Назад к последнему флагу|Башня пройдена! Чемпион!|Залезть', id: 'Menara Lompat|Level {n} dari {m}|Keluar|Level {n} selesai! +{c}|Kembali ke bendera terakhir|Menara selesai! Juara!|Naik', ja: 'ジャンプタワー|レベル {n}/{m}|おりる|レベル {n} クリア！+{c}|さいごのはたにもどったよ|タワーぜんぶクリア！チャンピオン！|のぼる', ko: '점프 타워|레벨 {n}/{m}|나가기|레벨 {n} 통과! +{c}|마지막 깃발로 돌아왔어요|타워를 다 깼어요! 챔피언!|올라가기' }; for (const l in STR) { const a = (S[l] || S.en).split('|');['obT', 'obLv', 'obOut', 'obWin', 'obFall', 'obAll', 'obGo'].forEach((k, i) => STR[l][k] = a[i]) } }
@@ -685,7 +685,7 @@ const RG10L = {};
     const g = { id, c: RG10C[d.k], a: '#2a2d31', b: RG10C[d.k], rate: K.rate, dmg: K.dmg, sp: K.sp, g: K.g, r: 0, size: d.k === 'sniper' ? .1 : .11, cap: K.cap, tac: 1, rg: 1, q: K.q, price: K.price + (nth - 1) * 150 + (d.k === 'blaster' ? (bi++ % 6) * 100 : 0) };
     if (K.multi) g.multi = K.multi; if (K.pierce) g.pierce = 1; if (K.aim0) g.aim0 = K.aim0; add.push(g);
     for (const l in STR) STR[l][id] = (l === 'ar' ? K.ar : K.en) + (d.k === 'blaster' ? ' ' + kn : kn) }
-  add.sort((a, b) => a.price - b.price); GUNS.unshift(...add) }
+  add.sort((a, b) => a.price - b.price); GUNS.unshift(...add); for (const g of add) PRICE[g.id] = g.price }
 function rgGeo(id) { if (RG10L[id]) return RG10L[id]; const d = RG10[id], b = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const p = new Int16Array(b(d.p).buffer), c = b(d.c), ix = new Uint16Array(b(d.i).buffer), n = ix.length, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), pc = d.pal.map(h => { const c = new T.Color(h); return d.src === 'q' ? c.multiplyScalar(1.7) : c });
   for (let k = 0; k < n; k++) { const v = ix[k], q = pc[c[v]] || pc[0]; pos[k * 3] = p[v * 3] / 32000 * d.s; pos[k * 3 + 1] = p[v * 3 + 1] / 32000 * d.s; pos[k * 3 + 2] = p[v * 3 + 2] / 32000 * d.s; col[k * 3] = q.r; col[k * 3 + 1] = q.g; col[k * 3 + 2] = q.b }
@@ -734,11 +734,13 @@ function rpReady(k) { if (PT && PETS[PT.k] && PETS[PT.k].rp === k) { try { const
     if (d > 14) { q.x = tx; q.z = tz; q.y = hy; q.st = 'idle' } const hw = RP10[R.k][5] * (q.o.scale.x || 1), wN = 1.1 * hw, gN = 3.4 * hw, st = q.st || 'idle';
     q.st = st === 'run' ? (d < 2 ? 'walk' : 'run') : st === 'walk' ? (d > 4.5 ? 'run' : d < .45 ? 'idle' : 'walk') : (d > 1.6 ? 'walk' : 'idle');
     const v = q.st === 'run' ? Math.min(gN * 1.6, Math.max(gN * .9, d * 1.1)) : q.st === 'walk' ? Math.min(wN * 1.35, Math.max(wN * .8, d * 1.2)) : 0, a = Math.atan2(tx - q.x, tz - q.z);
-    if (v) { q.x += Math.sin(a) * v * dt; q.z += Math.cos(a) * v * dt } const b = { x: q.x, z: q.z }; push(b, .35, hy); q.x = b.x; q.z = b.z; q.y += (floorBox(q.x, hy + .5, q.z) - q.y) * Math.min(1, dt * 6);
-    let want = v ? a : hf; const m = scr === 'play' && mine && !G.end && !G.down && CUR.mode !== 'hide' ? nearest5(q.x, q.z, 17) : null; q.at = Math.max(0, (q.at || 0) - dt); q.cd = (q.cd || 0) - dt;
+    // turn like an animal: the body turns toward where it wants to go, and it only walks forward
+    const df = angd(a, q.f), tr = (q.st === 'run' ? 3.2 : 2.6) * dt; let vv = v;
+    if (v) { q.f += Math.max(-tr, Math.min(tr, df)); vv = v * Math.max(0, Math.cos(Math.min(1.5, Math.abs(df)))); if (Math.abs(df) > 1.1 && q.st === 'run') q.st = 'walk'; q.x += Math.sin(q.f) * vv * dt; q.z += Math.cos(q.f) * vv * dt } const b = { x: q.x, z: q.z }; push(b, .35, hy); q.x = b.x; q.z = b.z; q.y += (floorBox(q.x, hy + .5, q.z) - q.y) * Math.min(1, dt * 6);
+    let want = hf; const m = scr === 'play' && mine && !G.end && !G.down && CUR.mode !== 'hide' ? nearest5(q.x, q.z, 17) : null; q.at = Math.max(0, (q.at || 0) - dt); q.cd = (q.cd || 0) - dt;
     if (m) { if (!v) want = Math.atan2(m.x - q.x, m.z - q.z); if (q.cd <= 0 && Math.abs(angd(Math.atan2(m.x - q.x, m.z - q.z), q.f)) < .6) { q.cd = [1.6, 1.5, 1.35, 1.2, 1.05, .95, .75, .65, .55, .48][q.l]; q.at = .25; const s = petSz(q.l); shoot(V3(q.x + Math.sin(q.f) * s, q.y + 1.7 * s, q.z + Math.cos(q.f) * s), V3(m.x, m.y + (m.k === 'bot' ? 1.2 : m.s * .85), m.z), { id: 'pet', sp: 40, g: 5, r: 0, size: .11 + q.l * .012, dmg: .7 + q.l * .22, c: PETS[q.k].f || '#8fe05a', multi: 1, pk: q.k, mine }) } }
-    q.f += angd(want, q.f) * Math.min(1, dt * (v ? 5 : 3)); q.o.visible = Math.hypot(cam.position.x - q.x, cam.position.z - q.z) > (big ? 3.4 : isFP() ? .8 : 1.1); q.o.position.set(q.x, q.y, q.z); q.o.rotation.y = q.f;
-    R.force = q.st; R.ts = q.st === 'run' ? v / gN : q.st === 'walk' ? v / wN : 1; petPose(q.o, dt, v, 0, q.at) } }
+    if (!v) q.f += Math.max(-1.6 * dt, Math.min(1.6 * dt, angd(want, q.f))); q.o.visible = Math.hypot(cam.position.x - q.x, cam.position.z - q.z) > (big ? 3.4 : isFP() ? .8 : 1.1); q.o.position.set(q.x, q.y, q.z); q.o.rotation.y = q.f;
+    R.force = q.st; R.ts = q.st === 'run' ? Math.max(vv, gN * .8) / gN : q.st === 'walk' ? Math.max(vv, wN * .7) / wN : 1; petPose(q.o, dt, vv, 0, q.at) } }
 { const p0 = petPose; petPose = function (o, dt, v, fly, at) { const R = o.userData.rp; if (!R) return p0.apply(this, arguments);
     const nw = performance.now(); if (R.t && nw - R.t < 8) return; dt = R.t ? Math.min(.05, (nw - R.t) / 1000) : Math.min(dt, .05); R.t = nw;
     let st = R.force; if (!st) { const hw = RP10[R.k][5] * (o.scale.x || 1); st = v > 4.2 * hw ? 'run' : v > .3 ? 'walk' : 'idle'; R.ts = st === 'run' ? v / (3.4 * hw) : st === 'walk' ? v / (1.1 * hw) : 1 } R.force = null;
@@ -1001,4 +1003,90 @@ function cfPlantAt(s, x, z) { const c = CF.carrier; CF.carrier = 'me'; const p =
 { const d0 = botDown; botDown = function (m, by) { if (NET.on === 1 && cfMode() && CF.on === 'z' && !m.zb && !m.ok && (CFN2.zp.has(by) || (by === NET.id && CF.pz))) { const r = d0.call(this, m, by); if (!m.zb) { m.rt = 1.6; cfTurn(m) } return r } return d0.apply(this, arguments) } }
 { const i0 = iAmDown; iAmDown = function () { if (NET.on === 2 && cfMode() && CF.on === 'z' && !CF.pz) { const k = [...G.al, ...G.ms].find(q => q.id === G.hitBy); if (k && k.zb) { G.down = .01; G.hp = 100; cfMeZombie(); return } } const r = i0.apply(this, arguments); if (NET.on === 2 && cfMode() && CF.on === 'b') G.down = 1e9; return r } }
 { const s0 = sbar; sbar = function () { if (cfMode() && CF.on === 'z' && NET.on) { const pl = cfHuman(), zp = NET.on === 1 ? CFN2.zp : (CFN2.zpl || new Set()); const hum = [...G.al, ...G.ms].filter(m => m.k === 'bot' && !m.zb).length + (CF.pz ? 0 : 1) + pl.filter(q => !zp.has(q.i)).length, zom = [...G.al, ...G.ms].filter(m => m.k === 'bot' && m.zb).length + (CF.pz ? 1 : 0) + pl.filter(q => zp.has(q.i)).length; const mm = s => num(Math.floor(Math.max(0, s) / 60)) + ':' + num(String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')); const h = `<div class="a"><small>${t('cfHum')}</small><b>${num(hum)}</b></div><div class="m"><b>${mm(CF.tl)}</b><small>${CF.pz ? t('cfZom') : ''}</small></div><div class="b"><small>${t('cfZ')}</small><b>${num(zom)}</b></div>`; if (G.sbh !== h) { G.sbh = h; $('sb').innerHTML = h } return } return s0.apply(this, arguments) } }
+
+;// ===== pubg10.js =====
+// 10.2 Match controls laid out like the big battle-royale games: big fire on the right and a second fire on the left,
+// scope above fire, jump, crouch and lie down at the bottom right, lean left and right, a run-lock above the stick,
+// three weapon slots with ammo in the middle, a compass on top, and "alive / kills" next to the map.
+{ const N = { ar: { pk9L: 'ميل شمال', pk9R: 'ميل يمين', prn9: 'نوم على الأرض', run9: 'جري على طول', alive9: 'عايشين', kill9: 'قتلات', slotE9: 'فاضي' }, en: { pk9L: 'Lean left', pk9R: 'Lean right', prn9: 'Lie down', run9: 'Auto-run', alive9: 'Alive', kill9: 'Kills', slotE9: 'Empty' } };
+  for (const l in STR) Object.assign(STR[l], N[l] || N.en) }
+const SVG9 = p => `<svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+$('ctl').insertAdjacentHTML('beforeend', `
+<button id="fireL" class="cb" aria-label="Fire"><svg viewBox="0 0 40 40" fill="#fff"><path d="M20 4q9 12 9 19a9 9 0 0 1-18 0q0-7 9-19z"/></svg></button>
+<button id="prn" class="cb" aria-label="Lie down">${SVG9('<circle cx="31" cy="21" r="4" fill="#fff" stroke="none"/><path d="M5 27h20l4-3M9 27l3-5h10"/><path d="M4 32h32" stroke-width="2"/>')}</button>
+<button id="pkL" class="cb pk9" aria-label="Lean left">${SVG9('<path d="M24 8a12 12 0 1 0 0 24" /><path d="M14 20h18M14 20l5-5M14 20l5 5"/>')}<b>Q</b></button>
+<button id="pkR" class="cb pk9" aria-label="Lean right">${SVG9('<path d="M16 8a12 12 0 1 1 0 24"/><path d="M26 20H8M26 20l-5-5M26 20l-5 5"/>')}<b>E</b></button>
+<button id="runL" class="cb" aria-label="Auto-run">${SVG9('<path d="M20 30V10M12 17l8-8 8 8"/><rect x="13" y="24" width="14" height="10" rx="2" fill="#fff" stroke="none"/>')}</button>
+<div id="slots9"></div><div id="cmp9"><div id="cmpI9"></div><i></i></div><div id="ak9"></div>`);
+document.head.insertAdjacentHTML('beforeend', `<style>
+body.pg9 #fire{right:2.6rem!important;bottom:9.6rem!important;width:7.8rem!important;height:7.8rem!important}
+body.pg9 #ads{right:11.6rem!important;bottom:15.4rem!important;width:4.6rem;height:4.6rem}
+body.pg9 #jump{right:2.4rem;bottom:18.8rem;width:4.8rem;height:4.8rem}
+body.pg9 #duck{right:10.6rem;bottom:1.4rem;width:4.8rem;height:4.8rem}
+body.pg9 #rld{right:17rem;bottom:9.6rem}
+body.pg9 #nade{right:18.4rem;bottom:1.6rem}
+body.pg9 #pwr{right:17.6rem;bottom:15.4rem}
+body.pg9 #mch{right:22.6rem;bottom:13rem}
+body.pg9 #vw{right:11rem;bottom:21.6rem;width:3.8rem;height:3.8rem}
+#fireL,#prn,#pkL,#pkR,#runL,#slots9,#cmp9,#ak9{display:none}
+#ctl.fight #fireL,#ctl.fight #prn,#ctl.fight #pkL,#ctl.fight #pkR,#ctl.fight #runL{display:grid}
+#ctl.fight #slots9,#ctl.fight #ak9{display:flex}#ctl.fight #cmp9{display:block}
+#fireL{left:3.2rem;top:20%;width:5.8rem;height:5.8rem;background:radial-gradient(closest-side,rgba(255,122,31,.85) 78%,transparent 79%),rgba(10,14,20,.35)}#fireL svg{width:2.6rem;height:2.6rem}
+#prn{right:3.6rem;bottom:1.4rem;width:4.8rem;height:4.8rem}#prn.on,#duck.on9,#runL.on,.pk9.on{background:rgba(255,154,46,.85)!important}
+.pk9{width:3.8rem;height:3.8rem;top:44%}.pk9 b{position:absolute;bottom:-.2rem;right:-.1rem;font:900 .8rem sans-serif;color:#fff;background:#000a;border-radius:.3rem;padding:0 .2rem}
+#pkL{left:1.8rem}#pkR{left:6.4rem}
+#runL{left:8.6rem;bottom:13.4rem;width:3.6rem;height:3.6rem}
+#ctl.fight ~ * #strip,#play.fight9 #strip{display:none}
+#play.fight9.pick9 #strip{display:flex!important;bottom:6.6rem;z-index:6}
+#slots9{position:absolute;left:50%;transform:translateX(-50%);bottom:2.2rem;gap:.4rem;pointer-events:auto}
+#slots9 button{min-width:7.6rem;height:3.6rem;border-radius:.4rem;border:0;background:rgba(10,14,20,.55);box-shadow:inset 0 0 0 .1rem rgba(255,255,255,.35);color:#fff;font:800 .85rem Rubik8,Baloo,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 .5rem;position:relative}
+#slots9 button.sel{background:rgba(255,154,46,.55);box-shadow:inset 0 0 0 .14rem #ffd27a}
+#slots9 button i{font-style:normal;font-size:1.05rem}#slots9 button u{position:absolute;top:.1rem;left:.3rem;text-decoration:none;font-size:.7rem;opacity:.7}
+#play.fight9 #hpB{left:50%!important;transform:translateX(-50%);bottom:.5rem!important;width:24rem!important}
+#cmp9{position:absolute;left:50%;top:.2rem;transform:translateX(-50%);width:24rem;height:1.9rem;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+#cmpI9{position:absolute;top:0;left:0;height:100%;white-space:nowrap;color:#fff;font:800 .8rem sans-serif;text-shadow:0 .1rem .3rem #000}#cmpI9 span{display:inline-block;width:2rem;text-align:center;line-height:1.9rem}#cmpI9 span.c{color:#ffd27a;font-size:1.05rem}
+#cmp9 i{position:absolute;left:50%;top:0;width:0;height:0;border:.35rem solid transparent;border-top-color:#ffd27a;margin-left:-.35rem}
+#play.fight9 #sb{top:2.2rem!important}
+#ak9{position:absolute;right:10.6rem;top:5.2rem;gap:.4rem;pointer-events:none}#ak9 span{background:rgba(10,14,20,.6);color:#fff;border-radius:.3rem;padding:.15rem .5rem;font:800 .85rem sans-serif}#ak9 b{color:#ffd27a;margin-inline-start:.3rem}
+</style>`);
+// the new buttons can be moved and resized in the controls editor too
+HID9.push('fireL', 'prn', 'pkL', 'pkR', 'runL', 'slots9'); try { hudCss() } catch (e) { }
+const PB9 = { pk: 0, pkv: 0, rl: 0 };
+// a second fire button on the left
+$('fireL').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); fire = 1; PB9.fl = 1 });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(n => $('fireL').addEventListener(n, () => { if (PB9.fl) { PB9.fl = 0; fire = 0 } }));
+// lie down
+$('prn').addEventListener('pointerdown', e => { e.preventDefault(); if (scr !== 'play' || G.down || G.car || G.para) return; G.pr = G.pr ? 0 : 1; if (G.pr) G.dk = 1; else G.dk = 0; Au.fx('step', 'planks') });
+// lean: hold the button
+for (const [id, s] of [['pkL', -1], ['pkR', 1]]) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); PB9.pk = s; b.classList.add('on') }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => b.addEventListener(n, () => { if (PB9.pk === s) PB9.pk = 0; b.classList.remove('on') })) }
+// run-lock
+$('runL').addEventListener('pointerdown', e => { e.preventDefault(); PB9.rl = PB9.rl ? 0 : 1; $('runL').classList.toggle('on', !!PB9.rl); Au.fx('tap') });
+{ const t0 = plusTick; plusTick = function (dt) { if (scr === 'play' && PB9.rl) { if (stick.y > .35) { PB9.rl = 0; $('runL').classList.remove('on') } else if (Math.abs(stick.y) < .2 && Math.abs(stick.x) < .2) { stick.y = -1; stick.x = 0; PB9.auto = 1 } } else if (PB9.auto) { PB9.auto = 0; stick.y = 0 }
+    const r = t0.apply(this, arguments); if (scr !== 'play') return r;
+    if (G.pr) { if (G.vy > 1 || G.down || G.car || G.para) G.pr = 0; else { G.dk = 1; G.spd *= .42; G.up6 = (G.up6 || 0) - .75 } } $('prn').classList.toggle('on', !!G.pr); $('duck').classList.toggle('on9', !!G.dk && !G.pr);
+    PB9.pkv += (PB9.pk - PB9.pkv) * Math.min(1, dt * 10); return r } }
+// lying down: the body tips forward onto the ground; lean moves and tilts the camera
+{ const c0 = camera; camera = function (dt) { const r = c0.apply(this, arguments); if (scr !== 'play' || !hero) return r; hero.rotation.order = 'YXZ'; hero.rotation.x += ((G.pr && !G.car ? -1.38 : 0) - hero.rotation.x) * Math.min(1, dt * 8);
+    if (Math.abs(PB9.pkv) > .01 && !G.car && !G.para) { const y = G.yaw, rx = -Math.cos(y), rz = Math.sin(y); cam.position.x += rx * PB9.pkv * .55; cam.position.z += rz * PB9.pkv * .55; cam.rotateZ(-PB9.pkv * .2); G.p.lean = PB9.pkv } return r } }
+
+/* ---------- three weapon slots ---------- */
+const isPistol9 = id => /pistol|revolver/.test(id) || ['paint', 'bubble'].includes(id);
+function slots9() { const own = GUNS.filter(g => G.bag ? G.bag.includes(g.id) : has(g.id)).map(g => g.id); let s = P.sl9 || []; s = [0, 1, 2].map(i => own.includes(s[i]) ? s[i] : null);
+  if (!s[0]) s[0] = own.includes(P.gun) && !isPistol9(P.gun) ? P.gun : own.find(id => !isPistol9(id) && !s.includes(id)) || P.gun;
+  if (!s[1]) s[1] = own.find(id => !isPistol9(id) && !s.includes(id)) || null; if (!s[2]) s[2] = own.find(id => isPistol9(id) && !s.includes(id)) || null; P.sl9 = s; return s }
+function drawSlots9() { const s = slots9(), el = $('slots9'); if (!el) return; const am = G.cur && G.cur.cap ? Math.ceil((G.tank || 0) * G.cur.cap) : '';
+  const h = s.map((id, i) => `<button data-s="${i}" class="${id && id === P.gun ? 'sel' : ''}"><u>${i + 1}</u><span>${id ? t(id) : t('slotE9')}</span>${id && id === P.gun ? `<i>${num(am)} / ${num(G.cur.cap)}</i>` : ''}</button>`).join(''); if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h } }
+$('slots9').addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b) return; e.preventDefault(); e.stopPropagation(); const i = +b.dataset.s, s = slots9(), id = s[i];
+  if (id && id !== P.gun) { P.gun = id; save(); arm(); G.cur = cur(); Au.fx('equip'); strip(); nsend({ t: 'gun', i: NET.id, g: P.gun, a: P.att[P.gun] || {}, u: P.up[P.gun] || 0, s: skinOf(P.gun) }); $('play').classList.remove('pick9') }
+  else { PB9.ps = i; $('play').classList.toggle('pick9'); Au.fx('tap') } drawSlots9() });
+// picking a gun from the list puts it in the slot you opened
+{ const st = $('strip'); st.addEventListener('click', () => { if (!$('play').classList.contains('pick9')) return; setTimeout(() => { const s = slots9(), i = PB9.ps ?? 0, o = s.indexOf(P.gun); if (o >= 0 && o !== i) s[o] = s[i]; s[i] = P.gun; P.sl9 = s; save(); $('play').classList.remove('pick9'); drawSlots9() }, 0) }, true) }
+
+/* ---------- compass and alive / kills ---------- */
+{ const D = ['N', '15', '30', 'NE', '60', '75', 'E', '105', '120', 'SE', '150', '165', 'S', '195', '210', 'SW', '240', '255', 'W', '285', '300', 'NW', '330', '345']; $('cmpI9').innerHTML = [...D, ...D, ...D].map(x => `<span class="${/[A-Z]/.test(x) ? 'c' : ''}">${x}</span>`).join('') }
+function hud9() { const on = scr === 'play' && !G.car; $('play').classList.toggle('fight9', on); document.body.classList.toggle('pg9', on); if (!on) { $('play').classList.remove('pick9'); return }
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 10, deg = ((-G.yaw * 180 / PI) % 360 + 360) % 360, w = 2 * rem; $('cmpI9').style.transform = `translateX(${12 * rem - (24 + deg / 15) * w - w / 2}px)`;
+  const al = [...(G.ms || []), ...(G.al || [])].filter(m => m.k === 'bot' && !m.ok).length + (G.down ? 0 : 1) + Object.values(NET.pl || {}).filter(q => q.w === 'play' && q.hp > 0).length;
+  const h = `<span>${t('alive9')}<b>${num(al)}</b></span><span>${t('kill9')}<b>${num(G.mine || 0)}</b></span>`; if ($('ak9').dataset.h !== h) { $('ak9').dataset.h = h; $('ak9').innerHTML = h } drawSlots9() }
+{ const f0 = frame; frame = function (n) { f0(n); try { hud9() } catch (e) { } } }
 
