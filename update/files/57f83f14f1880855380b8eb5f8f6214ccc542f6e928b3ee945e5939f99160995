@@ -1,4 +1,4 @@
-// Built from src9/ by pack9.sh: tower9 online9 fix9 chal9 mxpic mx9 toon9 ultra9 pets9 fount9 cloth9 tex9 sfx9d sfx9 acct9 locker9 fix92 modes9 guns10d guns10 pets10 snd10d snd10 vo10d vo10 fix98
+// Built from src9/ by pack9.sh: tower9 online9 fix9 chal9 mxpic mx9 toon9 ultra9 pets9 fount9 cloth9 tex9 sfx9d sfx9 acct9 locker9 fix92 modes9 guns10d guns10 pets10 snd10d snd10 vo10d vo10 fix98 cf10
 ;// ===== tower9.js =====
 /* ---------- 8.3: the jump tower: platforms spiralling up over the plaza, each level a little harder, a prize at every checkpoint ---------- */
 { const S = { ar: 'برج النط|مستوى {n} من {m}|انزل|عدّيت مستوى {n}! +{c}|رجعت لآخر علامة|خلّصت البرج كله! بطل!|اطلع البرج', en: 'Jump Tower|Level {n} of {m}|Leave|Level {n} done! +{c}|Back to your last flag|You beat the whole tower! Champion!|Climb the tower', fr: 'Tour des sauts|Niveau {n} sur {m}|Sortir|Niveau {n} réussi ! +{c}|Retour au dernier drapeau|Tour terminée ! Champion !|Monter', es: 'Torre de saltos|Nivel {n} de {m}|Salir|¡Nivel {n} superado! +{c}|De vuelta a tu última bandera|¡Torre completa! ¡Campeón!|Subir', pt: 'Torre de pulos|Nível {n} de {m}|Sair|Nível {n} concluído! +{c}|De volta à última bandeira|Torre completa! Campeão!|Subir', tr: 'Zıplama Kulesi|Seviye {n}/{m}|Çık|Seviye {n} tamam! +{c}|Son bayrağa döndün|Kuleyi bitirdin! Şampiyon!|Tırman', ru: 'Башня прыжков|Уровень {n} из {m}|Выйти|Уровень {n} пройден! +{c}|Назад к последнему флагу|Башня пройдена! Чемпион!|Залезть', id: 'Menara Lompat|Level {n} dari {m}|Keluar|Level {n} selesai! +{c}|Kembali ke bendera terakhir|Menara selesai! Juara!|Naik', ja: 'ジャンプタワー|レベル {n}/{m}|おりる|レベル {n} クリア！+{c}|さいごのはたにもどったよ|タワーぜんぶクリア！チャンピオン！|のぼる', ko: '점프 타워|레벨 {n}/{m}|나가기|레벨 {n} 통과! +{c}|마지막 깃발로 돌아왔어요|타워를 다 깼어요! 챔피언!|올라가기' }; for (const l in STR) { const a = (S[l] || S.en).split('|');['obT', 'obLv', 'obOut', 'obWin', 'obFall', 'obAll', 'obGo'].forEach((k, i) => STR[l][k] = a[i]) } }
@@ -805,4 +805,137 @@ function voKill() { if (scr !== 'play') return; const n = ++VO10.n, now = perfor
 ;// ===== fix98.js =====
 // 9.9 Quieter game: every effect a lot softer, so kids can focus; the announcer still comes through.
 { let done = 0; const w0 = Au.wake; Au.wake = function () { const r = w0.apply(this, arguments); if (!done && Au.out) { done = 1; try { Au.out.gain.value = .3 } catch (e) { } } return r } }
+
+;// ===== cf10.js =====
+// 10.0 "Cross" modes in the style of the big online shooters: real gun names, fast real bullets (no paint, no blood),
+// and four kinds of match on the four big maps: big team match, plant the bomb, ghosts, and the colour zombies.
+// Inside, every one of them runs on the team-match engine (CUR.mode = 'tdm'); CF.on says which kind it is.
+const CF = { on: null, pend: null };
+const CFM = { cf_t: 't', cf_b: 'b', cf_g: 'g', cf_z: 'z' }, CFMAPS = [21, 22, 23, 24];
+MODES.splice(MODES.indexOf('tdm'), 0, 'cf_t', 'cf_b', 'cf_g', 'cf_z');
+// real names for the real guns in the shop
+const CFN = { rq_ar3: 'M4A1', rq_ar1: 'AK-47', rq_ar2: 'AKS-74', rq_bullpup1: 'AUG', rq_smg1: 'UZI', rq_smg2: 'MP5', rq_sniper1: 'Barrett M82', rq_sniper2: 'AWM', rq_sniper3: 'Dragunov', rq_sniper4: 'M24',
+  rq_shotgun1: 'Remington 870', rq_shotgun2: 'SPAS-12', rq_shorty1: 'M1014', rq_sawed1: 'Sawed-Off', rq_pistol1: 'Desert Eagle', rq_pistol2: 'Glock 17', rq_pistol3: 'USP', rq_pistol4: 'Beretta M9', rq_revolver1: 'Colt Python', rq_revolver2: 'Magnum .44', rq_revolver3: 'Anaconda' };
+for (const id in CFN) for (const l in STR) STR[l][id] = CFN[id];
+{ const N = {
+  ar: { md_cf_t: 'حرب فريقين كبيرة', md_cf_b: 'زرع القنبلة', md_cf_g: 'مود الشبح', md_cf_z: 'الزومبي الملوّن', mx_cf_t: '8 ضد 8 بأسلحة حقيقية على خريطة كبيرة', mx_cf_b: 'ازرع القنبلة في A أو B، أو امنعهم', mx_cf_g: 'الأشباح شبه مخفيين ومعاهم سكاكين، وإنت معاك سلاحك', mx_cf_z: 'اهرب من الزومبي 3 دقايق، ولو مسكوك هتبقى زومبي',
+    cfPlant: 'ازرع القنبلة', cfDefuse: 'فك القنبلة', cfPlanted: 'القنبلة اتزرعت في {x}!', cfDefused: 'القنبلة اتفكت!', cfBoom: 'القنبلة انفجرت!', cfRound: 'الجولة {n}', cfWinR: 'كسبتوا الجولة', cfLoseR: 'خسرتوا الجولة', cfAtt: 'إنتوا المهاجمين: ازرعوا القنبلة', cfDef: 'إنتوا المدافعين: احموا A و B', cfWait: 'استنى الجولة الجاية', cfHasB: 'القنبلة معاك! روح A أو B', cfZom: 'بقيت زومبي! امسك البشر', cfZstart: 'الزومبي جه! اهرب', cfHum: 'بشر', cfZ: 'زومبي', cfGhost: 'الأشباح جايين!', cfRealG: 'في المود ده بتلعب بسلاح حقيقي', cfRounds: 'أول واحد يكسب 4 جولات' },
+  en: { md_cf_t: 'Big Team War', md_cf_b: 'Plant the Bomb', md_cf_g: 'Ghost Mode', md_cf_z: 'Colour Zombies', mx_cf_t: '8 vs 8 with real guns on a big map', mx_cf_b: 'Plant the bomb at A or B, or stop them', mx_cf_g: 'The ghosts are almost invisible and carry knives; you have your gun', mx_cf_z: 'Run from the zombies for 3 minutes; if they catch you, you turn',
+    cfPlant: 'Plant the bomb', cfDefuse: 'Defuse the bomb', cfPlanted: 'Bomb planted at {x}!', cfDefused: 'Bomb defused!', cfBoom: 'The bomb went off!', cfRound: 'Round {n}', cfWinR: 'Round won', cfLoseR: 'Round lost', cfAtt: 'You attack: plant the bomb', cfDef: 'You defend: guard A and B', cfWait: 'Wait for the next round', cfHasB: 'You have the bomb! Go to A or B', cfZom: 'You are a zombie! Catch the humans', cfZstart: 'The zombies are here! Run', cfHum: 'Humans', cfZ: 'Zombies', cfGhost: 'The ghosts are coming!', cfRealG: 'This mode uses a real gun', cfRounds: 'First to 4 rounds' } };
+  for (const l in STR) Object.assign(STR[l], N[l] || N.en) }
+Object.assign(MUMODE, { cf_t: 'battleA', cf_b: 'determ', cf_g: 'boss', cf_z: 'boss' });
+for (const k in CFM) mapsF7[k] = CFMAPS;
+
+/* ---------- start: run as a team match, keep the player's choice ---------- */
+const cfIsReal = id => !!(RG10[id] && RG10[id].src === 'q');
+{ const b0 = begin; begin = function () { const k = P.mode; CF.on = null; if (!CFM[k] || NET.on) return b0.apply(this, arguments);
+    if (!CFMAPS.includes(P.rmap)) P.rmap = CFMAPS[0]; CF.pend = 1; if (!CF.nm0) { CF.nm0 = {}; for (const l in STR) { CF.nm0[l] = STR[l].md_tdm; STR[l].md_tdm = STR[l]['md_' + k] } } P.mode = 'tdm'; CF.on = CFM[k]; let r; try { r = b0.apply(this, arguments) } finally { P.mode = k; CF.pend = null }
+    if (!cfIsReal(P.gun)) { P.gun0 = P.gun; P.gun = 'rq_ar3'; toast(t('cfRealG')) } gunKey = ''; arm(); G.cur = cur(); cfStart(); return r } }
+{ const g0 = arenaEnd; arenaEnd = function () { const r = g0.apply(this, arguments); cfClean(); return r } }
+const cfMode = () => CF.on && CUR.mode === 'tdm' && scr === 'play', cfOn = () => CF.on && CUR.mode === 'tdm' && (scr === 'play' || CF.pend);
+{ const g0 = go; go = function (to) { if (to === 'lobby' && CF.on) cfClean(); return g0.apply(this, arguments) } }
+
+/* ---------- real bullets: fast, straight, a yellow tracer, a small dark hole, sparks ---------- */
+{ const s0 = stats; stats = function (id) { const g = s0.apply(this, arguments); if (cfOn() && RG10[id]) { const k = RG10[id].k; Object.assign(g, { sp: (g.sp || 60) * 3.2, g: 0, size: .045, r: 0, c: '#ffd27a', fx: null, burn: 0 }); g.dmg *= k === 'sniper' ? 2.2 : k === 'pistol' || k === 'revolver' ? 1.5 : 1.35 } return g } }
+{ const d0 = decal; decal = function (x, z, c, s) { if (cfOn()) return d0.call(this, x, z, '#262422', Math.min(.35, (s || 1) * .22)); return d0.apply(this, arguments) } }
+{ const b0 = burst; burst = function (x, y, z, c, n, sp) { if (cfOn()) return b0.call(this, x, y, z, Math.random() < .5 ? '#ffd890' : '#9a9690', Math.min(n || 6, 7), Math.min(sp || 3, 4)); return b0.apply(this, arguments) } }
+{ const s0 = splat; splat = function (q) { if (cfOn()) return decal(q.x, q.z, '#262422', .3); return s0.apply(this, arguments) } }
+{ const b0 = botShoot; botShoot = function (m, g, d) { if (cfMode() && m.mel) return; const n = G.bs.length; b0.apply(this, arguments); if (cfMode()) for (let i = n; i < G.bs.length; i++) { const q = G.bs[i]; q.vx *= 3.4; q.vy *= 3.4; q.vz *= 3.4; q.t = .45; q.c = '#ffd27a'; q.d *= 1.3 } } }
+
+/* ---------- bots: real guns, ghosts, zombies ---------- */
+const CFBG = ['rq_ar3', 'rq_ar1', 'rq_smg2', 'rq_ar2', 'rq_bullpup1', 'rq_shotgun2', 'rq_sniper2', 'rq_smg1'];
+function cfArm(m, id) { try { const h = m.o.userData.P.hand; if (m.gun) h.remove(m.gun); const g = makeGun(id); h.add(g); m.gun = g; m.g = GUNS.find(q => q.id === id) || m.g } catch (e) { } }
+function cfLook(m, how) { // how: 'ghost' | 'zombie' | null
+  m.o.traverse(o => { if (!o.isMesh || !o.material) return; if (!o.userData.m0) o.userData.m0 = o.material; const src = o.userData.m0; if (!how) { o.material = src; return }
+    const one = q => { const c = q.clone(); if (how === 'ghost') { c.transparent = true; c.opacity = .12; c.depthWrite = false } else if (c.color) { c.color = c.color.clone().lerp(new T.Color('#63d64a'), .6); if (c.emissive) { c.emissive = new T.Color('#1f5a12'); c.emissiveIntensity = .6 } } return c };
+    o.material = Array.isArray(src) ? src.map(one) : one(src) }); if (m.gun) m.gun.visible = !how; m.mel = how ? 1 : 0 }
+function cfZomb(m, on) { m.zb = on ? 1 : 0; cfLook(m, on ? 'zombie' : null); m.mx = on ? [6, 9, 12][CUR.dif] : [2.2, 4, 5.2][CUR.dif]; m.hp = Math.min(m.hp, m.mx); if (on) m.hp = m.mx }
+function cfStart() { const D = CUR.dif, c = CF.on; G.goal = 9999; G.clk = 9e9; CF.t = 0; CF.kt = 0; cfClean(1);
+  const want = c === 't' ? 7 : c === 'g' ? 6 : c === 'z' ? 2 : 5, ally = c === 'z' ? 9 : c === 't' ? 7 : 5;
+  const en = G.ms.filter(m => m.k === 'bot'); for (let i = en.length; i < want; i++) { const [x, z] = spawnPt(1, i % 4 + (i > 3 ? .5 : 0)); addBot(1000 + i, 1, x, z) } while (G.ms.filter(m => m.k === 'bot').length > want) { const m = G.ms.filter(m => m.k === 'bot').pop(); rmBot(m); G.ms.splice(G.ms.indexOf(m), 1) }
+  for (let i = G.al.length; i < ally; i++) { const [x, z] = spawnPt(0, i % 4 + (i > 3 ? .5 : 0)); addBot(2000 + i, 0, x, z) }
+  [...G.al, ...G.ms].filter(m => m.k === 'bot').forEach((m, i) => cfArm(m, CFBG[i % CFBG.length]));
+  if (c === 'g') { G.ms.filter(m => m.k === 'bot').forEach(m => { cfLook(m, 'ghost'); m.mx = m.hp = [1.4, 2, 2.6][D] }); toast(t('cfGhost')); CF.goal = [20, 30, 40][D] }
+  if (c === 't') CF.goal = [30, 45, 60][D], CF.tl = 600;
+  if (c === 'g') CF.tl = 480;
+  if (c === 'z') { G.ms.filter(m => m.k === 'bot').forEach(m => cfZomb(m, 1)); CF.pz = 0; CF.tl = 180; CF.zt = 1; toast(t('cfZstart')) }
+  if (c === 'b') { CF.ra = 0; CF.rb = 0; CF.rd = 0; cfRound() } sbar() }
+function cfClean(keep) { if (!keep) { CF.on = null; if (CF.nm0) { for (const l in STR) STR[l].md_tdm = CF.nm0[l]; CF.nm0 = null } } for (const o of CF.objs || []) sc.remove(o); CF.objs = []; CF.bomb = null; CF.act = null; CF.pz = 0; const b = document.getElementById('cfAct'); if (b) b.style.display = 'none'; if (hero) cfMeLook(0) }
+// melee bots run straight at their target and hit up close
+{ const s0 = botStep; botStep = function (m, dt) { if (!cfMode() || !m.mel || m.ok) { const r = s0.apply(this, arguments); if (cfMode() && m.gh && !m.ok) cfGhostFade(m, dt); return r }
+    const ox = m.x, oz = m.z; s0.apply(this, arguments); if (m.ok) return; let g = m.tg; if (!g || (g.ok)) { const fs = foesOf(m); let bd = 999; for (const f of fs) { const d = Math.hypot(f.x - m.x, f.z - m.z); if (d < bd) { bd = d; g = f } } }
+    if (g) { const dx = g.x - m.x, dz = g.z - m.z, d = Math.hypot(dx, dz), sp = m.zb ? 5.3 : 5.8; if (d > 1.1) { if (d < 9 || !m.path || !m.path.length) { m.x = ox + dx / d * sp * dt; m.z = oz + dz / d * sp * dt; push(m, .38, 0) } m.fa = Math.atan2(dx, dz) } m.mc = (m.mc || 0) - dt;
+      if (d < 1.6 && m.mc <= 0) { m.mc = .85; const dm = m.zb ? 34 : 55; if (g.me || g === G.p) { G.hitBy = m.id; G.hitA = Math.atan2(-dx, -dz); harm(dm) } else if (g.k === 'bot' && !g.ok) { g.hp -= dm / 15; g.hit = .2; if (g.hp <= 0) botDown(g, m.id) } Au.at(m.x - G.p.x, m.z - G.p.z, G.yaw, 'hit') } }
+    m.o.position.set(m.x, m.y, m.z); m.o.rotation.y = m.fa; m.tag.position.set(m.x, m.y + 2.5, m.z); if (m.gh) cfGhostFade(m, dt) } }
+function cfGhostFade(m, dt) { const v = Math.hypot(m.vx || 0, m.vz || 0), near = Math.hypot(m.x - G.p.x, m.z - G.p.z) < 3.2, op = near ? .55 : v > 4 ? .3 : v > 1 ? .18 : .07; m.op = (m.op || .1) + (op - (m.op || .1)) * Math.min(1, dt * 4); m.o.traverse(o => { if (o.isMesh && o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(q => { if (q.transparent) q.opacity = m.op }) }); m.tag.visible = m.op > .4 && m.tag.visible }
+{ const c0 = cfLook; cfLook = function (m, how) { c0(m, how); m.gh = how === 'ghost' ? 1 : 0 } }
+
+/* ---------- kills: team score, zombie bites, rounds ---------- */
+{ const d0 = botDown; botDown = function (m, by) { if (!cfMode() || m.ok) return d0.apply(this, arguments); const c = CF.on;
+    const killerZ = by === NET.id ? CF.pz : (() => { const k = [...G.al, ...G.ms].find(q => q.id === by); return k && k.zb })();
+    if (c === 'z' && !m.zb && killerZ) { d0.apply(this, arguments); m.rt = 1.6; cfTurn(m); return }
+    d0.apply(this, arguments); if (c === 'b') m.rt = 1e9; if (c === 'z' && m.zb) m.rt = 3; if (c === 't' || c === 'g') { /* G.sa / G.sb already counted by the team match */ } } }
+function cfTurn(m) { // a human caught by a zombie joins the zombie side
+  const zT = CF.pz ? 0 : 1, from = m.tm === 0 ? G.al : G.ms, to = zT === 0 ? G.al : G.ms; if (m.tm !== zT) { from.splice(from.indexOf(m), 1); to.push(m); m.tm = zT } cfZomb(m, 1); feed(who(m.id), t('cfZ'), 1) }
+{ const d0 = iAmDown; iAmDown = function () { if (!cfMode()) return d0.apply(this, arguments); const c = CF.on;
+    if (c === 'z' && !CF.pz) { const k = [...G.al, ...G.ms].find(q => q.id === G.hitBy); if (k && k.zb) { G.down = .01; G.hp = 100; cfMeZombie(); return } }
+    d0.apply(this, arguments); if (c === 'b') G.down = 1e9 } }
+function cfMeLook(on) { hero.traverse(o => { if (!o.isMesh || !o.material) return; if (!o.userData.m0) o.userData.m0 = o.material; const s = o.userData.m0; o.material = on ? (Array.isArray(s) ? s.map(q => { const c = q.clone(); if (c.color) c.color = c.color.clone().lerp(new T.Color('#63d64a'), .6); return c }) : (() => { const c = s.clone(); if (c.color) c.color = c.color.clone().lerp(new T.Color('#63d64a'), .6); return c })()) : s }) }
+function cfMeZombie() { // the player turns: swap the sides so the zombies are now "our" team
+  CF.pz = 1; const hum = G.al.slice(), zom = G.ms.filter(m => m.k === 'bot'); G.al = zom; G.ms = G.ms.filter(m => m.k !== 'bot').concat(hum); zom.forEach(m => m.tm = 0); hum.forEach(m => m.tm = 1); G.bs = []; cfMeLook(1); toast(t('cfZom')); Au.fx('roar'); G.hp = 100; G.inv = 1.5; sbar() }
+// a zombie player bites instead of shooting
+{ const f0 = frame; frame = function (n) { f0(n); try { if (cfMode()) cfTick(n) } catch (e) { console.warn(e) } } }
+let cfT0 = 0;
+function cfTick(nw) { const dt = Math.min(.1, (nw - (cfT0 || nw)) / 1000); cfT0 = nw; if (G.end || G.pause) return; const c = CF.on; CF.t += dt; G.clk = 9e9; G.goal = 9999;
+  if (CF.pz && gun) { gun.visible = false; CF.bite = (CF.bite || 0) - dt; if (fire && CF.bite <= 0) { CF.bite = .6; let b = null, bd = 2.3; for (const m of G.ms) if (!m.ok && m.k === 'bot') { const d = Math.hypot(m.x - G.p.x, m.z - G.p.z); if (d < bd && Math.abs(angd(Math.atan2(m.x - G.p.x, m.z - G.p.z), G.yaw + PI)) < 1.3) { bd = d; b = m } } if (b) { b.hp -= 2.6; b.hit = .2; Au.fx('hit'); if (b.hp <= 0) botDown(b, NET.id) } } }
+  if (c === 't' || c === 'g') { CF.tl -= dt; if (G.sa >= CF.goal) return finish(1); if (G.sb >= CF.goal) return finish(0, 'lose'); if (CF.tl <= 0) return finish(G.sa >= G.sb ? 1 : 0, 'time') }
+  if (c === 'z') { CF.tl -= dt; const hum = [...G.al, ...G.ms].filter(m => m.k === 'bot' && !m.zb).length + (CF.pz ? 0 : 1); if (hum <= 0) return finish(CF.pz ? 1 : 0, CF.pz ? '' : 'lose'); if (CF.tl <= 0) return finish(CF.pz ? 0 : 1, 'time') }
+  if (c === 'b') cfBombTick(dt) }
+
+/* ---------- plant the bomb ---------- */
+function cfSites() { const f = world.flags && world.flags.length >= 2 ? world.flags : [[-30, 0], [30, 0]]; return [0, 1].map(i => { const [a, b] = cxy(openCell(cell(f[i][0], f[i][1]))); return { x: a, z: b, n: 'AB'[i] } }) }
+function cfMark(x, z, txt, col) { const g = new T.Group(), r = new T.Mesh(new T.RingGeometry(3.4, 3.9, 40), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: .75, side: T.DoubleSide, depthWrite: false })); r.rotation.x = -PI / 2; r.position.y = .06; g.add(r);
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x2 = cv.getContext('2d'); x2.fillStyle = col; x2.beginPath(); x2.arc(64, 64, 58, 0, 7); x2.fill(); x2.fillStyle = '#fff'; x2.font = 'bold 84px sans-serif'; x2.textAlign = 'center'; x2.textBaseline = 'middle'; x2.fillText(txt, 64, 70);
+  const s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(cv), depthTest: false })); s.scale.set(1.6, 1.6, 1); s.position.y = 4.2; g.add(s); g.position.set(x, floorBox(x, 3, z) || 0, z); sc.add(g); CF.objs.push(g); return g }
+function cfRound() { CF.rd++; CF.att = CF.rd % 2; /* odd rounds: we attack */ CF.att = CF.rd % 2 ? 0 : 1; CF.rt = 140; CF.bomb = null; CF.prog = 0; CF.end = 0; for (const o of CF.objs || []) sc.remove(o); CF.objs = []; CF.sites = cfSites(); CF.sites.forEach(s => cfMark(s.x, s.z, s.n, '#ff9a2e')); CF.site = CF.sites[Math.random() < .5 ? 0 : 1];
+  [...G.al, ...G.ms].filter(m => m.k === 'bot').forEach((m, i) => { const [x, z] = spawnPt(m.tm, i % 4 + (i > 3 ? .5 : 0)); Object.assign(m, { x, z, y: 0, ok: 0, hp: m.mx, path: [], goal: null, tg: null, dest: null, rt: 1e9, plant: 0 }); m.o.visible = true });
+  G.down = 0; G.hp = 100; iAmBack(); $('down').style.display = 'none'; G.bs = []; CF.carrier = CF.att === 0 ? 'me' : (G.ms.find(m => m.k === 'bot') || {}).id; toast(t('cfRound', { n: CF.rd }) + ' • ' + t(CF.att === 0 ? 'cfAtt' : 'cfDef')); if (CF.att === 0) setTimeout(() => toast(t('cfHasB')), 1800); sbar() }
+function cfBtn(txt, p) { let b = document.getElementById('cfAct'); if (!b) { b = document.createElement('button'); b.id = 'cfAct'; b.style.cssText = 'position:absolute;left:50%;bottom:24%;transform:translateX(-50%);z-index:30;padding:.8rem 1.6rem;border-radius:1rem;border:0;font-size:1.35rem;font-weight:900;color:#fff;background:linear-gradient(#ff5a3c,#c2261a);box-shadow:0 .3rem 0 #7a140c;overflow:hidden';
+    b.addEventListener('pointerdown', e => { CF.hold = 1; e.preventDefault(); e.stopPropagation() }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => CF.hold = 0)); $('play').appendChild(b) }
+  if (!txt) { b.style.display = 'none'; return } b.style.display = ''; b.innerHTML = `<i style="position:absolute;left:0;top:0;bottom:0;width:${Math.round(p * 100)}%;background:rgba(255,255,255,.35)"></i><span style="position:relative">${txt}</span>` }
+function cfRoundEnd(usWin, why) { if (CF.end) return; CF.end = 1; usWin ? CF.ra++ : CF.rb++; cfBtn(null); toast((why ? why + ' • ' : '') + t(usWin ? 'cfWinR' : 'cfLoseR')); Au.fx(usWin ? 'win' : 'lose'); sbar();
+  CF.nx = 4 }
+function cfBombTick(dt) { if (CF.end) { CF.nx -= dt; if (CF.nx <= 0) { CF.end = 0; if (CF.ra >= 4) return finish(1); if (CF.rb >= 4) return finish(0, 'lose'); cfRound() } return } const us = G.al.filter(m => !m.ok).length + (G.down ? 0 : 1), them = G.ms.filter(m => m.k === 'bot' && !m.ok).length, att = CF.att;
+  if (G.down && G.down > 100) { $('down').textContent = t('cfWait') }
+  if (!CF.bomb) { CF.rt -= dt; if (CF.carrier === 'me' && G.down) { const b = G.al.find(m => !m.ok); CF.carrier = b ? b.id : null } if (CF.carrier !== 'me' && CF.carrier != null) { const b = [...G.al, ...G.ms].find(m => m.id === CF.carrier); if (!b || b.ok) { const l = (att === 0 ? G.al : G.ms.filter(m => m.k === 'bot')).filter(m => !m.ok); CF.carrier = l.length ? l[0].id : (att === 0 && !G.down ? 'me' : null) } }
+    if ((att === 0 ? us : them) <= 0) return cfRoundEnd(att === 1); if ((att === 0 ? them : us) <= 0) return cfRoundEnd(att === 0); if (CF.rt <= 0) return cfRoundEnd(att === 1);
+    // planting
+    if (CF.carrier === 'me') { const s = CF.sites.find(s => Math.hypot(s.x - G.p.x, s.z - G.p.z) < 4); if (s) { if (CF.hold) { CF.prog += dt / 3; if (CF.prog >= 1) cfPlant(s) } else CF.prog = Math.max(0, CF.prog - dt); cfBtn(t('cfPlant'), CF.prog) } else { CF.prog = 0; cfBtn(null) } }
+    else { cfBtn(null); const b = [...G.al, ...G.ms].find(m => m.id === CF.carrier); if (b && !b.ok) { const s = CF.sites.find(s => Math.hypot(s.x - b.x, s.z - b.z) < 3.5); if (s) { b.plant = (b.plant || 0) + dt; if (b.plant > 3) cfPlant(s) } else b.plant = 0 } } }
+  else { const B = CF.bomb; B.t -= dt; B.beep -= dt; if (B.beep <= 0) { B.beep = B.t > 10 ? 1 : B.t > 4 ? .5 : .22; Au.at(B.x - G.p.x, B.z - G.p.z, G.yaw, 'equip'); B.l.visible = !B.l.visible }
+    if (B.t <= 0) { boom(B.x, 1, B.z, '#ff7a1f', 3); Au.fx('boom'); for (const m of [...G.al, ...G.ms]) if (m.k === 'bot' && !m.ok && Math.hypot(m.x - B.x, m.z - B.z) < 13) botDown(m, -1); if (!G.down && Math.hypot(G.p.x - B.x, G.p.z - B.z) < 13) harm(999); return cfRoundEnd(att === 0, t('cfBoom')) }
+    if ((att === 0 ? them : us) <= 0) return cfRoundEnd(att === 0); if (att === 0 && us <= 0 && false) return;
+    if (att === 1 && !G.down && Math.hypot(G.p.x - B.x, G.p.z - B.z) < 2.6) { if (CF.hold) { CF.prog += dt / 5; if (CF.prog >= 1) return cfDefuse() } else CF.prog = Math.max(0, CF.prog - dt); cfBtn(t('cfDefuse'), CF.prog) } else { if (att === 1) CF.prog = 0; cfBtn(null) }
+    for (const m of (att === 0 ? G.ms : G.al)) if (m.k === 'bot' && !m.ok && Math.hypot(m.x - B.x, m.z - B.z) < 2.4) { m.dfz = (m.dfz || 0) + dt; if (m.dfz > 5) return cfDefuse() } else m.dfz = 0;
+    if ((att === 0 ? us : them) <= 0 && false) return } }
+function cfPlant(s) { const g = new T.Group(), b = new T.Mesh(new T.BoxGeometry(.5, .3, .35), new T.MeshStandardMaterial({ color: '#3a3f2a', roughness: .6 })), l = new T.Mesh(new T.SphereGeometry(.08, 8, 6), new T.MeshBasicMaterial({ color: '#ff2020' })); b.position.y = .15; l.position.y = .34; g.add(b, l); const x = CF.carrier === 'me' ? G.p.x : s.x, z = CF.carrier === 'me' ? G.p.z : s.z; g.position.set(x, floorBox(x, 3, z) || 0, z); sc.add(g); CF.objs.push(g);
+  CF.bomb = { x, z, t: 40, beep: 0, l, s }; CF.prog = 0; CF.hold = 0; cfBtn(null); toast(t('cfPlanted', { x: s.n })); Au.fx('slam'); sbar() }
+function cfDefuse() { CF.prog = 0; cfBtn(null); toast(t('cfDefused')); Au.fx('clean'); cfRoundEnd(CF.att === 1) }
+// where bots go in the bomb and zombie modes
+{ const g0 = botGoal; botGoal = function (m) { if (!cfMode()) return g0.apply(this, arguments); const c = CF.on;
+    if (c === 'b' && CF.sites) { const att = CF.att, mine = (m.tm === 0) === (att === 0), B = CF.bomb, j = (r = 3) => [rnd(-r, r), rnd(-r, r)];
+      if (B) { const [a, b] = j(4); return [B.x + a, B.z + b] } if (mine) { const s = CF.site, [a, b] = j(m.id === CF.carrier ? .5 : 5); return [s.x + a, s.z + b] } const s = CF.sites[m.id % 2], [a, b] = j(6); return [s.x + a, s.z + b] }
+    if (c === 'z' && !m.zb) { // humans run away from the nearest zombie
+      let z = null, bd = 99; for (const q of [...G.al, ...G.ms]) if (q.zb && !q.ok) { const d = Math.hypot(q.x - m.x, q.z - m.z); if (d < bd) { bd = d; z = q } } if (z) { const a = Math.atan2(m.x - z.x, m.z - z.z) + rnd(-.6, .6), r = 14; return [clamp(m.x + Math.sin(a) * r, -world.R + 6, world.R - 6), clamp(m.z + Math.cos(a) * r, -world.R + 6, world.R - 6)] } }
+    return g0.apply(this, arguments) } }
+
+/* ---------- the score bar ---------- */
+{ const s0 = sbar; sbar = function () { if (!cfMode()) return s0.apply(this, arguments); const el = $('sb'), c = CF.on, mm = s => num(Math.floor(Math.max(0, s) / 60)) + ':' + num(String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')); let A3 = t('us'), B3 = t('them'), a = G.sa, b = G.sb, mid = '', sub = '';
+    if (c === 't' || c === 'g') { mid = mm(CF.tl); sub = t('goal', { n: CF.goal }) }
+    if (c === 'z') { const hum = [...G.al, ...G.ms].filter(m => m.k === 'bot' && !m.zb).length + (CF.pz ? 0 : 1), zom = [...G.al, ...G.ms].filter(m => m.k === 'bot' && m.zb).length + (CF.pz ? 1 : 0); A3 = t('cfHum'); B3 = t('cfZ'); a = hum; b = zom; mid = mm(CF.tl); sub = CF.pz ? t('cfZom') : '' }
+    if (c === 'b') { a = CF.ra; b = CF.rb; mid = CF.bomb ? '💣 ' + Math.ceil(CF.bomb.t) : mm(CF.rt); sub = t('cfRound', { n: CF.rd }) + ' • ' + t('cfRounds') }
+    const h = `<div class="a"><small>${A3}</small><b>${num(Math.floor(a))}</b></div><div class="m"><b>${mid}</b><small>${sub}</small></div><div class="b"><small>${B3}</small><b>${num(Math.floor(b))}</b></div>`; if (G.sbh !== h) { G.sbh = h; el.innerHTML = h } } }
+// cards on the modes screen
+Object.assign(MDC9, { cf_t: '#ff3f3f', cf_b: '#ff9a2e', cf_g: '#9ad8ff', cf_z: '#63d64a' });
+for (const [k, f] of [['cf_t', 'tdm'], ['cf_b', 'dom'], ['cf_g', 'hide'], ['cf_z', 'giant']]) if (!MDPIC9[k] && MDPIC9[f]) MDPIC9[k] = MDPIC9[f];
 
