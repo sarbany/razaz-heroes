@@ -40,7 +40,7 @@ const OUTFITS = {
   knight: { a: '#b9c6d8', b: '#e0463c', p: '#7f8ea6', s: '#5f6d85', mark: 'cape', price: 320 }, ninja: { a: '#2b2f45', b: '#e0246a', p: '#2b2f45', s: '#e0246a', mark: 'belt', price: 260 }, astro: { a: '#f4f7fb', b: '#ff8a3c', p: '#e4eaf2', s: '#8fa2bd', mark: 'panel', price: 450 }, dino: { a: '#4cc96b', b: '#ffe07a', p: '#4cc96b', s: '#2f9a4c', mark: 'dino', price: 520 }
 };
 const HATS = { none: 0, cap: 0, scarf: 0, bunny: 110, cat: 180, wizard: 240, crown: 400, space: 350 };
-let makeHero, poseHero, lodHero; // human.js
+let makeHero, poseHero, lodHero, makeMx; // human.js
 
 /* ---------- weapons, pointing along +z, grip at the origin ---------- */
 // rate: seconds between shots, dmg per hit, sp speed, g gravity, r splash radius, cap shots per tank, q rarity

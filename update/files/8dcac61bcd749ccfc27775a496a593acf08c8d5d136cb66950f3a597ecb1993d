@@ -82,7 +82,7 @@ function hat9(k, c, hx, hy, hz) {
   return B.p.length ? B.mesh(G9M) : null
 }
 const MH9 = { use: null }; { const m0 = makeHero; makeHero = o => { const id = o.ch9 || MH9.use, r = m0(o); const c = id && CHI9[id]; if (c && c.gear) try { gear9(r, c.gear) } catch (e) { } return r } }
-{ const d0 = dress; dress = () => { const c = CHI9[P.ch9]; if (hero && hero.parent && hero.parent !== sc) hero.parent.remove(hero); MH9.use = c && (c.cr || (P.hero === c.hero && P.outfit === c.outfit && P.hat === c.hat)) ? P.ch9 : null; d0(); MH9.use = null } }
+{ const d0 = dress; dress = () => { const c = CHI9[P.ch9]; if (hero && hero.parent && hero.parent !== sc) hero.parent.remove(hero); MH9.use = c && (c.cr || c.mx || (P.hero === c.hero && P.outfit === c.outfit && P.hat === c.hat)) ? P.ch9 : null; d0(); MH9.use = null } }
 
 /* ---------- the dressing room: its own little stage, away from the plaza ---------- */
 const SD9 = { s: null };
