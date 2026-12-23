@@ -8,3 +8,7 @@ determ: Determination - artisticdude
 oldschool: Oldschool Action Theme - Joth
 fight: Fast fight / battle music - Ville Nousiainen (loop by XCVG)
 jj1-3: JRPG Music Pack #5 [Action] - Juhani Junkala
+
+Announcer voices:
+numbers and 'kill': Kenney Voiceover Pack Fighter (CC0)
+headshot, double kill, triple kill: WARLORD - Video Game Announcer by VoiceBosch / SoundBiter, CC-BY-SA 4.0, https://opengameart.org/content/warlord-video-game-announcer
