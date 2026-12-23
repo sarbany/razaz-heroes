@@ -1,8 +1,8 @@
 // Playing together on the same Wi-Fi. The host phone runs the monsters; guests send their position and hits. The phone side is Net.java.
-const NB = window.RazazNet, NET = { on: 0, id: 0, find: 0, rooms: {}, pl: {}, wait: 0 }; // on: 0 alone, 1 host, 2 guest
+let NB = window.RazazNet; const NET = { on: 0, id: 0, find: 0, rooms: {}, pl: {}, wait: 0 }; // on: 0 alone, 1 host, 2 guest
 const nn = (v, a, b) => { v = +v; return v >= a && v <= b ? v : v > b ? b : a }, f2 = v => Math.round(v * 100) / 100, txt = (v, n) => String(v ?? '').replace(/[\u0000-\u001f<>&"]/g, '').slice(0, n);
 const nsend = (m, to = -1) => { if (NET.on) NB.send(to, JSON.stringify(m)) };
-const myCard = () => ({ ver: GAME_V, n: P.name || '?', h: P.hero, o: P.outfit, k: P.hat, lv: level(), g: P.gun0 || P.gun, a: P.att[P.gun] || {}, u: P.up[P.gun] || 0, s: skinOf(P.gun), y: P.dye || 0, pt: P.pet ? [P.pet.k, petLv(P.pet.xp)] : 0, fr: P.fr || 'b' });
+const myCard = () => ({ ver: GAME_V, n: typeof OLK !== 'undefined' && OLK && NB === OLK ? olName() : P.name || '?', h: P.hero, o: P.outfit, k: P.hat, lv: level(), g: P.gun0 || P.gun, a: P.att[P.gun] || {}, u: P.up[P.gun] || 0, s: skinOf(P.gun), y: P.dye || 0, pt: P.pet ? [P.pet.k, petLv(P.pet.xp)] : 0, fr: P.fr || 'b' });
 const cleanGun = c => { const g = GUNS.some(q => q.id === c.g) ? c.g : 'paint', a = {}; for (const s of SLOTS) if (c.a && ATT[c.a[s]] && ATT[c.a[s]].slot === s) a[s] = c.a[s]; return { g, a, u: Math.round(nn(c.u, 0, 3)), s: SKINS[c.s] ? c.s : '' } };
 function addPl(i, c) {
   dropPl(i); c = c || {}; const q = NET.pl[i] = { i, n: txt(c.n, 12) || '?', lv: Math.round(nn(c.lv, 1, 999)), ...cleanGun(c), h: HEROES.some(h => h.id === c.h) ? c.h : 'adam', o: OUTFITS[c.o] ? c.o : 'splash', k: c.k in HATS ? c.k : 'none', x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: 0, f: 0, tf: 0, r: 0, tr: 0, p: 0, hp: 100, fi: 0, w: '', seen: 0, ex: { pr: -1 } };
