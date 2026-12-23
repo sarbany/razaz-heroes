@@ -162,5 +162,6 @@ svg{display:block;width:1.5rem;height:1.5rem}i{font-style:normal}img{display:blo
 <script src="town.js"></script>
 <script src="i18n11.js"></script>
 <script src="pro.js"></script>
+<script src="plaza8.js"></script>
 </body>
 </html>
