@@ -1,0 +1,108 @@
+/* ---------- 8.2: a studio for the wardrobe, and a big roster of heroes in costumes ---------- */
+// id, Arabic, English, body, outfit, dye, hat, rarity, extras
+const CH9 = [
+  ['bolt', 'فتى البرق', 'Bolt Kid', 'zain', 'knight', 1, 'none', 3, 'mask:#1b1d24 emb:bolt:#ffd23c cape:#1b1d24 glove:#ffd23c'],
+  ['falcon', 'الصقر', 'Falcon', 'adam', 'knight', 5, 'none', 2, 'mask:#1d3a8a wing:#efe8d6 emb:star:#ffd23c'],
+  ['redstar', 'النجمة الحمرا', 'Red Star', 'layla', 'knight', 0, 'none', 1, 'mask:#a51f2d emb:star:#ffd23c'],
+  ['cyclone', 'الإعصار', 'Cyclone', 'leo', 'knight', 4, 'none', 1, 'emb:ring:#ffffff cape:#1f8a8a glove:#ffffff'],
+  ['frost', 'ملكة التلج', 'Frost Queen', 'mia', 'dress', 4, 'crown', 3, 'cape:#bfe8ff emb:diamond:#e8fbff glove:#bfe8ff'],
+  ['goldninja', 'النينجا الذهبي', 'Golden Ninja', 'zain', 'ninja', 0, 'none', 2, 'belt:#f2b824 glove:#f2b824 pad:#f2b824 emb:diamond:#f2b824'],
+  ['shadow', 'ظل الليل', 'Night Shadow', 'adam', 'ninja', 5, 'none', 1, 'mask:#14151a cape:#1b1d24'],
+  ['heart', 'بطلة القلب', 'Heart Hero', 'nour', 'knight', 7, 'none', 1, 'mask:#c2185b emb:heart:#ffffff cape:#ff7fb8'],
+  ['shield', 'الدرع الأزرق', 'Blue Shield', 'leo', 'knight', 5, 'none', 2, 'pad:#d8dee6 emb:ring:#d8dee6 cape:#1d3a8a belt:#d8dee6'],
+  ['flame', 'الشعلة', 'Flame', 'zain', 'knight', 0, 'none', 2, 'emb:flame:#ffb02a glove:#ff7a1f cape:#ff7a1f mask:#3a0d0d'],
+  ['storm', 'فتاة الصاعقة', 'Storm Girl', 'layla', 'knight', 6, 'none', 2, 'emb:bolt:#ffe46b cape:#4b2a8f mask:#2a1450'],
+  ['goldastro', 'رائد الفضاء الذهبي', 'Gold Astronaut', 'adam', 'astro', 0, 'space', 2, 'pad:#f2b824 belt:#f2b824 glove:#f2b824'],
+  ['explorer', 'مستكشفة الفضاء', 'Space Explorer', 'mia', 'astro', 0, 'space', 1, 'emb:star:#38b6ff'],
+  ['cowboy', 'الكاوبوي', 'Cowboy', 'leo', 'splash', 4, 'none', 1, 'hat:cowboy belt:#6a4428'],
+  ['cowgirl', 'راعية الخيول', 'Ranch Girl', 'nour', 'dress', 1, 'none', 1, 'hat:cowboy:#e8d2ac belt:#8a5a2a'],
+  ['pirate', 'القرصان', 'Pirate', 'adam', 'splash', 3, 'none', 1, 'hat:pirate belt:#3a2a1a'],
+  ['pirategirl', 'القرصانة', 'Pirate Girl', 'layla', 'dress', 0, 'none', 1, 'hat:pirate'],
+  ['chef', 'الشيف الصغير', 'Little Chef', 'zain', 'astro', 0, 'none', 0, 'hat:chef'],
+  ['fire', 'بطل الإطفاء', 'Firefighter', 'adam', 'hoodie', 0, 'none', 0, 'hat:fire belt:#ffd23c'],
+  ['viking', 'الفايكنج', 'Viking', 'leo', 'dino', 6, 'none', 2, 'hat:viking pad:#b8c2d1 belt:#6a4428'],
+  ['dj', 'دي جي', 'DJ', 'zain', 'hoodie', 7, 'none', 1, 'hat:phones glove:#ffffff'],
+  ['magic', 'الساحر', 'Magician', 'leo', 'ninja', 2, 'none', 1, 'hat:tophat cape:#4b37a0'],
+  ['witch', 'الساحرة', 'Little Witch', 'mia', 'dress', 6, 'wizard', 1, 'cape:#4b37a0'],
+  ['wrestler', 'المصارع المقنّع', 'Masked Wrestler', 'zain', 'sport', 5, 'none', 1, 'mask:#ffd23c belt:#f2b824'],
+  ['dino', 'الديناصور', 'Dino', 'adam', 'dino', 0, 'none', 0, ''],
+  ['bunny', 'الأرنوبة', 'Bunny', 'layla', 'dress', 7, 'bunny', 0, ''],
+  ['kitty', 'القطة', 'Kitty', 'mia', 'dress', 0, 'cat', 0, ''],
+  ['king', 'الملك الصغير', 'Little King', 'leo', 'knight', 1, 'crown', 2, 'cape:#a51f2d pad:#f2b824'],
+  ['princess', 'الأميرة', 'Princess', 'nour', 'dress', 5, 'crown', 1, 'cape:#ff7fb8'],
+  ['athlete', 'الرياضي', 'Athlete', 'zain', 'sport', 2, 'cap', 0, 'glove:#ffffff'],
+  ['striker', 'الهدّافة', 'Striker', 'layla', 'sport', 7, 'cap', 0, ''],
+  ['adventurer', 'المغامر', 'Adventurer', 'adam', 'hoodie', 3, 'none', 0, 'hat:goggles belt:#6a4428'],
+  ['pilot', 'الطيار', 'Pilot', 'leo', 'hoodie', 5, 'none', 1, 'hat:goggles wing:#d8dee6'],
+  ['robot', 'الروبوت', 'Robot', 'zain', 'astro', 0, 'space', 2, 'pad:#8fa4b4 glove:#8fa4b4 belt:#8fa4b4 emb:ring:#38b6ff'],
+  ['dragon', 'التنين', 'Dragon', 'adam', 'dino', 4, 'none', 2, 'horn:#fff3c4 wing:#c2185b'],
+  ['golddragon', 'التنين الذهبي', 'Golden Dragon', 'zain', 'dino', 1, 'none', 3, 'horn:#f2b824 wing:#f2b824 glove:#f2b824'],
+  ['fireknight', 'فارس النار', 'Fire Knight', 'leo', 'knight', 0, 'none', 3, 'pad:#f2b824 emb:flame:#ffb02a hat:viking'],
+  ['forest', 'حارسة الغابة', 'Forest Guard', 'nour', 'dress', 2, 'none', 1, 'belt:#6a4428 glove:#4f8a3a hat:goggles'],
+  ['superstar', 'النجمة الخارقة', 'Super Star', 'mia', 'knight', 7, 'crown', 3, 'emb:star:#ffd23c wing:#ffffff'],
+  ['captain', 'الكابتن', 'The Captain', 'leo', 'knight', 5, 'none', 2, 'emb:star:#ffffff cape:#a51f2d pad:#d8dee6']
+];
+const RAR9 = ['#8fa2bd', '#38b6ff', '#c58cff', '#ffc21a'], PR9 = [350, 900, 2000, 4500], CHI9 = {};
+CH9.forEach(c => { const [id, ar, en, hero, outfit, dye, hat, r, gear] = c; CHI9[id] = { id, hero, outfit, dye, hat, r, gear }; PRICE['c9_' + id] = PR9[r]; for (const l in STR) STR[l]['c9_' + id] = l === 'ar' ? ar : en });
+{ const S = { ar: 'الشخصيات|عادي|نادر|ملحمي|أسطوري|السوق', en: 'Characters|Common|Rare|Epic|Legendary|Market', fr: 'Héros|Commun|Rare|Épique|Légendaire|Marché', es: 'Héroes|Común|Raro|Épico|Legendario|Mercado', pt: 'Heróis|Comum|Raro|Épico|Lendário|Mercado', tr: 'Kahramanlar|Sıradan|Nadir|Destansı|Efsanevi|Çarşı', ru: 'Герои|Обычный|Редкий|Эпический|Легендарный|Рынок', id: 'Pahlawan|Biasa|Langka|Epik|Legendaris|Pasar', ja: 'ヒーロー|ふつう|レア|エピック|でんせつ|いちば', ko: '영웅|일반|희귀|영웅급|전설|시장' }; for (const l in STR) { const a = (S[l] || S.en).split('|');['chT', 'r9_0', 'r9_1', 'r9_2', 'r9_3', 'souk'].forEach((k, i) => STR[l][k] = a[i]) } }
+// the runner's name read like another word in Arabic, so she gets a new one
+STR.ar.n7 = 'البطلة ريم';
+
+/* ---------- costume pieces that sit on the body ---------- */
+const G9F = new T.MeshStandardMaterial({ vertexColors: true, roughness: .8, side: T.DoubleSide, envMapIntensity: .6 }), G9M = new T.MeshStandardMaterial({ vertexColors: true, roughness: .3, metalness: .75, envMapIntensity: 1.2 });
+const boltG = () => G$('bolt9', () => { const s = new T.Shape([[.15, 1], [-.45, -.05], [-.02, -.05], [-.2, -1], [.45, .15], [.04, .15], [.3, 1]].map(([x, y]) => new T.Vector2(x, y))); return new T.ExtrudeGeometry(s, { depth: .3, bevelEnabled: false }).translate(0, 0, -.15) });
+const heartG = () => G$('heart9', () => { const s = new T.Shape(); s.moveTo(0, -.9); s.bezierCurveTo(-1.3, .1, -.6, 1.1, 0, .45); s.bezierCurveTo(.6, 1.1, 1.3, .1, 0, -.9); return new T.ExtrudeGeometry(s, { depth: .3, bevelEnabled: false }).translate(0, 0, -.15) });
+const capeG9 = () => G$('cape9', () => { const g = new T.PlaneGeometry(1, 1, 18, 12), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) * 2, v = .5 - p.getY(i); p.setXYZ(i, u * (.2 + v * .15), -v * .95, -Math.cos(u * 1.5) * .06 - v * .12 + Math.sin(u * 9) * .018 * v * 2) } g.computeVertexNormals(); return g });
+function gear9(r, spec) {
+  const u = r.userData, H = u.H, bn = u.bn, B = PPL.b, J = n => H.j[B.indexOf(n)], on = (m, b, x, y, z) => { const q = new T.Group(), j = J(b); q.position.set(x - j[0], y - j[1], z - j[2]); q.add(m); bn[b].add(q); q.traverse(o => { if (o.isMesh) o.castShadow = true }); return q };
+  const [cx, cy, cz] = H.hc, hb = H.hb, hx = Math.max(hb.b[0], -hb.a[0]) + .006, hy = hb.b[1] - cy + .006, hz = (hb.b[2] - hb.a[2]) / 2 + .006, mz = (hb.b[2] + hb.a[2]) / 2, ch = J('chest'), by = J('uaL')[1] - .14, fz = hb.b[2];
+  for (const tk of spec.split(' ').filter(Boolean)) {
+    const [k, a, b2] = tk.split(':'), c = a && a[0] === '#' ? a : b2 || '#ffd23c', B9 = new Build();
+    if (k === 'mask') { for (const e of [-1, 1]) B9.add(tor(.32, 2, 28), c, e * .047, 0, 0, 0, 0, 0, .034, .025, .03).add(sph(12), c, e * .082, .004, -.02, 0, e * .5, 0, .03, .03, .02); B9.add(box(.035, .018, .02, .006), c, 0, .006, .006); on(B9.mesh(G9F), 'head', 0, cy + .018, fz - .012); const bd = new Build(); bd.add(tor(.06, 2, 40), c, 0, 0, 0, 0, 0, 0, hx + .004, .02, hz + .004); on(bd.mesh(G9F), 'head', 0, cy + .02, mz) }
+    if (k === 'emb') { const g = a === 'bolt' ? boltG() : a === 'heart' ? heartG() : a === 'ring' ? tor(.28, 2, 28) : a === 'diamond' ? G$('dia9', () => new T.OctahedronGeometry(1, 0).scale(1, 1.2, .35)) : a === 'flame' ? cone(10) : starG(); const s = a === 'ring' ? .065 : a === 'flame' ? .07 : .075; B9.add(cyl(1, 1, 28), '#2a1d06', 0, 0, -.012, PI / 2, 0, 0, .1, .012, .1).add(tor(.12, 2, 32), '#f2b824', 0, 0, 0, 0, 0, 0, .1, .1, .1).add(g, c, 0, a === 'flame' ? -.02 : 0, .01, 0, 0, 0, s, a === 'flame' ? s * 1.6 : s, a === 'flame' ? s : s * .5); on(B9.mesh(G9M), 'chest', 0, by + .02, ch[2] + .158) }
+    if (k === 'cape') { const P0 = u.P.cape; if (P0) P0.children[0].material = new T.MeshStandardMaterial({ color: c, roughness: .75, side: T.DoubleSide }); else { const m = new T.Mesh(capeG9(), new T.MeshStandardMaterial({ color: c, roughness: .75, side: T.DoubleSide })); u.P.cape = on(m, 'chest', 0, J('uaL')[1] + .035, ch[2] - .2) } }
+    if (k === 'wing') { for (const s of [-1, 1]) for (let i = 0; i < 4; i++) B9.add(sph(14), i % 2 ? c : new T.Color(c).multiplyScalar(.85).getStyle(), s * (.12 + i * .085), .1 - i * .06, -.03 - i * .015, 0, 0, s * (.55 + i * .28), .05, .2 - i * .025, .016); on(B9.mesh(G9F), 'chest', 0, J('uaL')[1] - .05, ch[2] - .19) }
+    if (k === 'pad') for (const s of 'LR') { const e = s === 'L' ? 1 : -1, j = J('ua' + s), P1 = new Build(); P1.add(hemi(.45, 20), c, 0, 0, 0, 0, 0, -e * .6, .085, .07, .095).add(tor(.12, 2, 24), '#2a1d06', 0, 0, 0, PI / 2, 0, -e * .6, .085, .095, .06); on(P1.mesh(G9M), 'cl' + s, j[0] + e * .015, j[1] + .025, j[2]) }
+    if (k === 'belt') { const y = J('hips')[1] + .1, z = J('hips')[2]; B9.add(tor(.14, 2, 40), c, 0, 0, 0, PI / 2, 0, 0, .17, .15, .2).add(box(.07, .055, .02, .008), '#f2b824', 0, 0, .145); on(B9.mesh(G9M), 'hips', 0, y, z + .012) }
+    if (k === 'glove') for (const s of 'LR') { const j = J('ha' + s), P1 = new Build(); P1.add(sph(14), c, 0, 0, 0, 0, 0, 0, .052, .058, .052).add(cyl(1, 1, 18), c, 0, .045, 0, 0, 0, 0, .05, .05, .05); on(P1.mesh(G9F), 'ha' + s, j[0], j[1] + .01, j[2]) }
+    if (k === 'horn') { for (const s of [-1, 1]) B9.add(cone(12), c, s * hx * .6, hy - .01, -.01, 0, 0, -s * .45, .026, .11, .026); on(B9.mesh(G9M), 'head', 0, cy, mz) }
+    if (k === 'hat') { const q = hat9(a, b2, hx, hy, hz); if (q) { const m = on(q, 'head', 0, cy, mz); m.rotation.x = -.06 } }
+  }
+}
+function hat9(k, c, hx, hy, hz) {
+  const B = new Build(), y = hy - .035;
+  if (k === 'cowboy') { const col = c || '#8a5a2a'; B.add(cyl(1, 1, 40), col, 0, y + .01, 0, 0, 0, 0, hx + .13, .014, hz + .13).add(tor(.2, 2, 40), col, 0, y + .02, 0, PI / 2, 0, 0, hx + .12, hz + .12, .06).add(cyl(.82, 1, 36), col, 0, y + .085, -.01, 0, 0, 0, hx * .92, .15, hz * .88).add(sph(20), col, 0, y + .16, -.01, 0, 0, 0, hx * .74, .035, hz * .72).add(cyl(1, 1, 36), '#3a2a1a', 0, y + .035, -.01, 0, 0, 0, hx * .93, .025, hz * .89) }
+  if (k === 'pirate') { B.add(cyl(1, 1, 36), '#1b1d24', 0, y + .07, 0, 0, 0, 0, hx + .01, .12, hz + .01).add(sph(24), '#1b1d24', 0, y + .13, 0, 0, 0, 0, hx + .01, .04, hz + .01); for (let i = 0; i < 3; i++) { const a = i / 3 * PI * 2 + PI; B.add(box(.24, .1, .02, .01), '#1b1d24', Math.sin(a) * (hx + .02), y + .1, Math.cos(a) * (hz + .02), -.5, a, 0) } B.add(tor(.1, 2, 40), '#f2b824', 0, y + .02, 0, PI / 2, 0, 0, hx + .014, hz + .014, .5).add(sph(12), '#f4f4f0', 0, y + .09, hz + .015, 0, 0, 0, .028, .028, .01).add(sph(12), '#1b1d24', .047, -.0 - hy + .045, hz + .005, 0, 0, 0, .03, .025, .01).add(tor(.04, 2, 40), '#1b1d24', 0, -hy + .05, 0, 0, 0, .35, hx + .006, .02, hz + .008) }
+  if (k === 'chef') { B.add(cyl(1, 1, 36), '#ffffff', 0, y + .05, 0, 0, 0, 0, hx + .008, .09, hz + .008); for (const [a, b] of [[0, 0], [.06, .04], [-.06, .03], [0, -.05], [.03, .06]]) B.add(sph(18), '#f6f6f2', a, y + .17, b, 0, 0, 0, hx * .7, .1, hz * .6) }
+  if (k === 'fire') { B.add(hemi(.5, 32), '#d8262c', 0, y - .02, 0, 0, 0, 0, hx + .03, hy * .9 + .05, hz + .03).add(cyl(1, 1, 40), '#c01f25', 0, y - .025, -.03, 0, 0, 0, hx + .1, .012, hz + .12).add(box(.07, .09, .02, .01), '#ffd23c', 0, y + .07, hz + .03, -.3).add(box(.02, .03, .3, .008), '#b31b20', 0, y + hy * .9 + .02, -.02) }
+  if (k === 'viking') { B.add(hemi(.5, 32), '#b8c2d1', 0, y - .02, 0, 0, 0, 0, hx + .025, hy * .9 + .04, hz + .025).add(tor(.12, 2, 40), '#e0b545', 0, y - .015, 0, PI / 2, 0, 0, hx + .03, hz + .03, .3).add(box(.025, .14, .02, .008), '#b8c2d1', 0, y - .06, hz + .03); for (const s of [-1, 1]) B.add(cone(14), '#fff3c4', s * (hx + .06), y + .08, 0, 0, 0, -s * .9, .035, .16, .035) }
+  if (k === 'phones') { B.add(tor(.12, 1, 30), '#1b1d24', 0, y - .02, 0, 0, PI / 2, 0, hx + .02, hy * .9 + .03, .25); for (const s of [-1, 1]) B.add(cyl(1, 1, 24), '#ff4f8b', s * (hx + .02), -.02, 0, 0, 0, PI / 2, .06, .04, .06).add(cyl(1, 1, 24), '#1b1d24', s * (hx + .045), -.02, 0, 0, 0, PI / 2, .05, .02, .05) }
+  if (k === 'tophat') { B.add(cyl(1, 1, 36), '#14151a', 0, y + .01, 0, 0, 0, 0, hx + .08, .012, hz + .08).add(cyl(1, 1, 36), '#14151a', 0, y + .12, 0, 0, 0, 0, hx * .8, .22, hz * .76).add(cyl(1, 1, 36), '#c2185b', 0, y + .045, 0, 0, 0, 0, hx * .81, .04, hz * .77) }
+  if (k === 'goggles') { B.add(tor(.08, 2, 40), '#5a3a22', 0, y - .06, 0, PI / 2 - .25, 0, 0, hx + .008, hz + .008, .25); for (const s of [-1, 1]) B.add(cyl(1, 1, 22), '#8a5a2a', s * .05, y - .02, hz - .005, PI / 2 - .5, 0, 0, .036, .03, .036).add(cyl(1, 1, 22), '#7fd6ff', s * .05, y - .02 + .006, hz + .01, PI / 2 - .5, 0, 0, .028, .008, .028) }
+  return B.p.length ? B.mesh(G9M) : null
+}
+const MH9 = { use: null }; { const m0 = makeHero; makeHero = o => { const id = o.ch9 || MH9.use, r = m0(o); const c = id && CHI9[id]; if (c && c.gear) try { gear9(r, c.gear) } catch (e) { } return r } }
+{ const d0 = dress; dress = () => { const c = CHI9[P.ch9]; MH9.use = c && P.hero === c.hero && P.outfit === c.outfit && P.hat === c.hat ? P.ch9 : null; d0(); MH9.use = null } }
+
+/* ---------- the dressing room: its own little stage, away from the plaza ---------- */
+const SD9 = { s: null };
+function studio9() { if (SD9.s) return SD9.s; const s = SD9.s = new T.Scene(); s.background = new T.Color('#1a1208'); s.fog = new T.Fog('#1a1208', 9, 22);
+  s.add(new T.HemisphereLight('#fff2d8', '#3a2a14', 1.1)); const k = new T.DirectionalLight('#fff4e0', 2.6); k.position.set(2.5, 5, 4); k.castShadow = true; k.shadow.mapSize.set(1024, 1024); Object.assign(k.shadow.camera, { left: -2, right: 2, top: 3, bottom: -1, near: .5, far: 12 }); s.add(k); const r1 = new T.PointLight('#ffb85a', 8, 7, 1.6); r1.position.set(-2.4, 2.6, -1.2); const r2 = new T.PointLight('#7fb8ff', 6, 7, 1.6); r2.position.set(2.4, 2.2, -1.4); s.add(r1, r2);
+  const K = new Kit(), g = new T.Group(); K.add('tile', cyl(1, 1.04, 64), '#2a1d0c', 0, -.02, 0, 0, 0, 0, 14, .04, 14, 8, 1); K.add('tile', cyl(1, 1.06, 64), '#f0e6d2', 0, .13, 0, 0, 0, 0, 1.25, .26, 1.25, 3, 1); K.build(g); s.add(g);
+  const gm = gold8(), rim = new T.Mesh(tor(.05, 2, 64), gm); rim.rotation.x = PI / 2; rim.scale.set(1.3, 1.3, 1); rim.position.y = .26; s.add(rim); const rim2 = rim.clone(); rim2.scale.set(1.32, 1.32, 1.6); rim2.position.y = .05; s.add(rim2);
+  // velvet curtains behind
+  const cg = new T.PlaneGeometry(1, 1, 60, 1), p = cg.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 60) * .025); cg.computeVertexNormals(); const cm = new T.MeshStandardMaterial({ color: '#7a1424', roughness: .7, side: T.DoubleSide }); for (const [x, z, a] of [[0, -3.2, 0], [-4.2, -1.2, .9], [4.2, -1.2, -.9]]) { const m = new T.Mesh(cg, cm); m.scale.set(6, 7, 6); m.position.set(x, 3.4, z); m.rotation.y = a; s.add(m) }
+  const top = new T.Mesh(new T.BoxGeometry(14, .6, .3), new T.MeshStandardMaterial({ color: '#5a0e1a', roughness: .8 })); top.position.set(0, 4.6, -3.05); s.add(top); const gb = new T.Mesh(new T.BoxGeometry(14, .08, .1), gm); gb.position.set(0, 4.28, -2.88); s.add(gb);
+  // spotlight cones and sparkles
+  for (const x of [-1.4, 1.4]) { const c = new T.Mesh(new T.ConeGeometry(.9, 5, 24, 1, true), new T.MeshBasicMaterial({ color: '#ffe2a0', transparent: true, opacity: .07, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })); c.position.set(x * .6, 2.6, .2); c.rotation.z = x * -.12; s.add(c) }
+  const N = 90, sg = new T.BufferGeometry(), sp = []; for (let i = 0; i < N; i++) sp.push(rnd(-4, 4), rnd(.3, 4.5), rnd(-3, 1)); sg.setAttribute('position', new T.Float32BufferAttribute(sp, 3)); const pts = new T.Points(sg, new T.PointsMaterial({ map: dotTex(), color: '#ffd98a', size: .07, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); s.add(pts); SD9.pts = pts; return s }
+{ const f0 = FX6.draw; FX6.draw = (S, C) => { const on = ['wear', 'hero', 'guns'].includes(scr) && S === sc; if (on) { const s = studio9(); if (hero.parent !== s) s.add(hero); s.environment = sc.environment; SD9.pts.rotation.y += .002; rd.render(s, C); return } if (hero && hero.parent === SD9.s) sc.add(hero); f0(S, C) } }
+
+/* ---------- the heroes tab ---------- */
+$('wTabs').insertAdjacentHTML('afterbegin', '<button data-w="chars" data-t="chT"></button>'); applyT();
+let w9first = 1; { const w0 = drawWear; drawWear = function (s) { if (s !== 'hero' && w9first) { w9first = 0; wTab = 'chars' } if (wTab !== 'chars' || s === 'hero') return w0(s); shift = 1; $('wTabs').style.display = ''; $('wBack').style.display = ''; $('wGo').style.display = 'none'; $('wT').textContent = t('wardrobe'); document.querySelectorAll('#wTabs button').forEach(b => b.classList.toggle('sel', b.dataset.w === 'chars'));
+    thumbs(CH9.map(c => ['C9' + c[0], () => makeHero({ hero: c[3], outfit: c[4], dye: c[5], hat: c[6], ch9: c[0] }), 'body']));
+    let h = ''; for (let r = 3; r >= 0; r--) { h += `<div style="grid-column:1/-1;font:400 1.4rem Lalezar,Rubik8;color:${RAR9[r]};margin-top:.4rem">${t('r9_' + r)}</div>`; for (const c of CH9.filter(c => c[7] === r)) { const k = 'c9_' + c[0], on = P.ch9 === c[0]; h += `<button data-c9="${c[0]}" class="card ${on ? 'sel' : ''}" style="background:linear-gradient(${RAR9[r]},#2a2f4a 75%)">${pic('C9' + c[0])}<b>${t(k)}</b>${tag(k)}</button>` } } $('wL').innerHTML = h } }
+{ const c0 = $('wL').onclick; $('wL').onclick = e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.c9; if (!id) { c0(e); if (wTab !== 'heroes') { delete P.ch9; save() } return } const c = CHI9[id], put = () => { Object.assign(P, { hero: c.hero, outfit: c.outfit, hat: c.hat, dye: c.dye, ch9: id }); save(); dress(); hero.position.y = .26; Au.fx('equip'); drawWear('wear') }; buy('c9_' + id, put) } }
+// legendary chests can hold a hero
+{ const g0 = chGive; chGive = tier => { g0(tier); if (tier === 3 && Math.random() < .3) { const L = CH9.filter(c => c[7] <= 2 && !has('c9_' + c[0])); if (L.length) { const c = pick(Math.random, L); P.own['c9_' + c[0]] = 1; save(); setTimeout(() => $('chR').insertAdjacentHTML('beforeend', `<div class="cd"><b>🦸</b>${t('c9_' + c[0])}<i>${t('chNew')}</i></div>`), 2000) } } } }
