@@ -1,4 +1,4 @@
-// Built from src9/ by pack9.sh: tower9 online9 fix9 chal9 mxpic mx9 toon9 ultra9 pets9 fount9 cloth9 tex9 sfx9d sfx9 acct9 locker9 fix92 modes9 guns10d guns10 pets10 snd10d snd10 vo10d vo10 fix98 cf10
+// Built from src9/ by pack9.sh: tower9 online9 fix9 chal9 mxpic mx9 toon9 ultra9 pets9 fount9 cloth9 tex9 sfx9d sfx9 acct9 locker9 fix92 modes9 guns10d guns10 pets10 snd10d snd10 vo10d vo10 fix98 cf10 cfnet10
 ;// ===== tower9.js =====
 /* ---------- 8.3: the jump tower: platforms spiralling up over the plaza, each level a little harder, a prize at every checkpoint ---------- */
 { const S = { ar: 'برج النط|مستوى {n} من {m}|انزل|عدّيت مستوى {n}! +{c}|رجعت لآخر علامة|خلّصت البرج كله! بطل!|اطلع البرج', en: 'Jump Tower|Level {n} of {m}|Leave|Level {n} done! +{c}|Back to your last flag|You beat the whole tower! Champion!|Climb the tower', fr: 'Tour des sauts|Niveau {n} sur {m}|Sortir|Niveau {n} réussi ! +{c}|Retour au dernier drapeau|Tour terminée ! Champion !|Monter', es: 'Torre de saltos|Nivel {n} de {m}|Salir|¡Nivel {n} superado! +{c}|De vuelta a tu última bandera|¡Torre completa! ¡Campeón!|Subir', pt: 'Torre de pulos|Nível {n} de {m}|Sair|Nível {n} concluído! +{c}|De volta à última bandeira|Torre completa! Campeão!|Subir', tr: 'Zıplama Kulesi|Seviye {n}/{m}|Çık|Seviye {n} tamam! +{c}|Son bayrağa döndün|Kuleyi bitirdin! Şampiyon!|Tırman', ru: 'Башня прыжков|Уровень {n} из {m}|Выйти|Уровень {n} пройден! +{c}|Назад к последнему флагу|Башня пройдена! Чемпион!|Залезть', id: 'Menara Lompat|Level {n} dari {m}|Keluar|Level {n} selesai! +{c}|Kembali ke bendera terakhir|Menara selesai! Juara!|Naik', ja: 'ジャンプタワー|レベル {n}/{m}|おりる|レベル {n} クリア！+{c}|さいごのはたにもどったよ|タワーぜんぶクリア！チャンピオン！|のぼる', ko: '점프 타워|레벨 {n}/{m}|나가기|레벨 {n} 통과! +{c}|마지막 깃발로 돌아왔어요|타워를 다 깼어요! 챔피언!|올라가기' }; for (const l in STR) { const a = (S[l] || S.en).split('|');['obT', 'obLv', 'obOut', 'obWin', 'obFall', 'obAll', 'obGo'].forEach((k, i) => STR[l][k] = a[i]) } }
@@ -728,13 +728,24 @@ function rpReady(k) { if (PT && PETS[PT.k] && PETS[PT.k].rp === k) { try { const
 { const m0 = makePet; makePet = function (k) { const r = PETS[k] && PETS[k].rp; if (!r) return m0.apply(this, arguments);
     if (RPD[r]) { try { const o = rpMake(r); o.userData.k = k; return o } catch (e) { console.warn('pet', e) } }
     if (!RPL[r] && (scr === 'wear' || scr === 'pets')) toast(t('rp10')); rpLoad(r).catch(() => { if (scr === 'wear') toast(t('rp10n')) }); return m0('dino') } }
+// the real animals move at the speed their legs show: stand, walk, or run, never a mix that makes the legs cross
+{ const s0 = petStep; petStep = function (q, dt, hx, hy, hz, hf, spd, mine) { const R = q.o && q.o.userData.rp; if (!R) return s0.apply(this, arguments);
+    const big = q.l >= 6, tx = hx - Math.sin(hf) * .9 * (big ? 1.9 : 1) + Math.cos(hf) * (big ? 3.6 : 1.5), tz = hz - Math.cos(hf) * .9 * (big ? 1.9 : 1) - Math.sin(hf) * (big ? 3.6 : 1.5), d = Math.hypot(tx - q.x, tz - q.z);
+    if (d > 14) { q.x = tx; q.z = tz; q.y = hy; q.st = 'idle' } const hw = RP10[R.k][5] * (q.o.scale.x || 1), wN = 1.1 * hw, gN = 3.4 * hw, st = q.st || 'idle';
+    q.st = st === 'run' ? (d < 2 ? 'walk' : 'run') : st === 'walk' ? (d > 4.5 ? 'run' : d < .45 ? 'idle' : 'walk') : (d > 1.6 ? 'walk' : 'idle');
+    const v = q.st === 'run' ? Math.min(gN * 1.6, Math.max(gN * .9, d * 1.1)) : q.st === 'walk' ? Math.min(wN * 1.35, Math.max(wN * .8, d * 1.2)) : 0, a = Math.atan2(tx - q.x, tz - q.z);
+    if (v) { q.x += Math.sin(a) * v * dt; q.z += Math.cos(a) * v * dt } const b = { x: q.x, z: q.z }; push(b, .35, hy); q.x = b.x; q.z = b.z; q.y += (floorBox(q.x, hy + .5, q.z) - q.y) * Math.min(1, dt * 6);
+    let want = v ? a : hf; const m = scr === 'play' && mine && !G.end && !G.down && CUR.mode !== 'hide' ? nearest5(q.x, q.z, 17) : null; q.at = Math.max(0, (q.at || 0) - dt); q.cd = (q.cd || 0) - dt;
+    if (m) { if (!v) want = Math.atan2(m.x - q.x, m.z - q.z); if (q.cd <= 0 && Math.abs(angd(Math.atan2(m.x - q.x, m.z - q.z), q.f)) < .6) { q.cd = [1.6, 1.5, 1.35, 1.2, 1.05, .95, .75, .65, .55, .48][q.l]; q.at = .25; const s = petSz(q.l); shoot(V3(q.x + Math.sin(q.f) * s, q.y + 1.7 * s, q.z + Math.cos(q.f) * s), V3(m.x, m.y + (m.k === 'bot' ? 1.2 : m.s * .85), m.z), { id: 'pet', sp: 40, g: 5, r: 0, size: .11 + q.l * .012, dmg: .7 + q.l * .22, c: PETS[q.k].f || '#8fe05a', multi: 1, pk: q.k, mine }) } }
+    q.f += angd(want, q.f) * Math.min(1, dt * (v ? 5 : 3)); q.o.visible = Math.hypot(cam.position.x - q.x, cam.position.z - q.z) > (big ? 3.4 : isFP() ? .8 : 1.1); q.o.position.set(q.x, q.y, q.z); q.o.rotation.y = q.f;
+    R.force = q.st; R.ts = q.st === 'run' ? v / gN : q.st === 'walk' ? v / wN : 1; petPose(q.o, dt, v, 0, q.at) } }
 { const p0 = petPose; petPose = function (o, dt, v, fly, at) { const R = o.userData.rp; if (!R) return p0.apply(this, arguments);
-    const nw = performance.now(); if (R.t && nw - R.t < 8) return; dt = R.t ? Math.min(.05, (nw - R.t) / 1000) : Math.min(dt, .05); R.t = nw; // one step per frame, real time
-    R.v = (R.v || 0) + ((v || 0) - (R.v || 0)) * Math.min(1, dt * 5); const sp = R.v, hw = RP10[R.k][5] * (o.scale.x || 1), wN = 1.1 * hw, gN = 3.3 * hw; // natural walk and run speed for this size
-    if (at > 0 && sp < .6 && R.act.Attack && !(R.atk > 0)) R.atk = .9; R.atk = (R.atk || 0) - dt;
-    const want = R.atk > 0 ? 'Attack' : sp < .3 ? 'Idle' : sp < wN * 1.9 || !R.act.Gallop ? 'Walk' : 'Gallop';
-    if (want !== R.cur && R.act[want]) { const n = R.act[want], c = R.act[R.cur]; n.reset().play(); if (c) n.crossFadeFrom(c, .35, false); R.cur = want }
-    const a = R.act[R.cur]; if (a) a.timeScale = R.cur === 'Walk' ? Math.min(1.25, Math.max(.75, sp / wN)) : R.cur === 'Gallop' ? Math.min(1.2, Math.max(.8, sp / gN)) : 1; R.mix.update(dt) } }
+    const nw = performance.now(); if (R.t && nw - R.t < 8) return; dt = R.t ? Math.min(.05, (nw - R.t) / 1000) : Math.min(dt, .05); R.t = nw;
+    let st = R.force; if (!st) { const hw = RP10[R.k][5] * (o.scale.x || 1); st = v > 4.2 * hw ? 'run' : v > .3 ? 'walk' : 'idle'; R.ts = st === 'run' ? v / (3.4 * hw) : st === 'walk' ? v / (1.1 * hw) : 1 } R.force = null;
+    if (at > 0 && st === 'idle' && R.act.Attack && !(R.atk > 0)) R.atk = .9; R.atk = (R.atk || 0) - dt;
+    const want = R.atk > 0 && st === 'idle' ? 'Attack' : st === 'run' && R.act.Gallop ? 'Gallop' : st === 'walk' ? 'Walk' : 'Idle';
+    if (want !== R.cur && R.act[want]) { const n = R.act[want], c = R.act[R.cur]; n.reset().play(); if (c) n.crossFadeFrom(c, .18, false); R.cur = want }
+    const a = R.act[R.cur]; if (a) a.timeScale = R.cur === 'Walk' || R.cur === 'Gallop' ? Math.min(1.5, Math.max(.75, R.ts || 1)) : 1; R.mix.update(dt) } }
 
 ;// ===== snd10d.js =====
 // action clicks and mode-start sounds: Kenney Sci-fi, Impact, Interface and Digital Audio packs (CC0)
@@ -828,7 +839,7 @@ for (const k in CFM) mapsF7[k] = CFMAPS;
 
 /* ---------- start: run as a team match, keep the player's choice ---------- */
 const cfIsReal = id => !!(RG10[id] && RG10[id].src === 'q');
-{ const b0 = begin; begin = function () { const k = P.mode; CF.on = null; if (!CFM[k] || NET.on) return b0.apply(this, arguments);
+{ const b0 = begin; begin = function () { const k = P.mode; CF.on = null; if (!CFM[k] || NET.on === 2) return b0.apply(this, arguments);
     if (!CFMAPS.includes(P.rmap)) P.rmap = CFMAPS[0]; CF.pend = 1; if (!CF.nm0) { CF.nm0 = {}; for (const l in STR) { CF.nm0[l] = STR[l].md_tdm; STR[l].md_tdm = STR[l]['md_' + k] } } P.mode = 'tdm'; CF.on = CFM[k]; let r; try { r = b0.apply(this, arguments) } finally { P.mode = k; CF.pend = null }
     if (!cfIsReal(P.gun)) { P.gun0 = P.gun; P.gun = 'rq_ar3'; toast(t('cfRealG')) } gunKey = ''; arm(); G.cur = cur(); cfStart(); return r } }
 { const g0 = arenaEnd; arenaEnd = function () { const r = g0.apply(this, arguments); cfClean(); return r } }
@@ -852,8 +863,8 @@ function cfLook(m, how) { // how: 'ghost' | 'zombie' | null
 function cfZomb(m, on) { m.zb = on ? 1 : 0; cfLook(m, on ? 'zombie' : null); m.mx = on ? [6, 9, 12][CUR.dif] : [2.2, 4, 5.2][CUR.dif]; m.hp = Math.min(m.hp, m.mx); if (on) m.hp = m.mx }
 function cfStart() { const D = CUR.dif, c = CF.on; G.goal = 9999; G.clk = 9e9; CF.t = 0; CF.kt = 0; cfClean(1);
   const want = c === 't' ? 7 : c === 'g' ? 6 : c === 'z' ? 2 : 5, ally = c === 'z' ? 9 : c === 't' ? 7 : 5;
-  const en = G.ms.filter(m => m.k === 'bot'); for (let i = en.length; i < want; i++) { const [x, z] = spawnPt(1, i % 4 + (i > 3 ? .5 : 0)); addBot(1000 + i, 1, x, z) } while (G.ms.filter(m => m.k === 'bot').length > want) { const m = G.ms.filter(m => m.k === 'bot').pop(); rmBot(m); G.ms.splice(G.ms.indexOf(m), 1) }
-  for (let i = G.al.length; i < ally; i++) { const [x, z] = spawnPt(0, i % 4 + (i > 3 ? .5 : 0)); addBot(2000 + i, 0, x, z) }
+  const en = G.ms.filter(m => m.k === 'bot'); for (let i = en.length; i < want; i++) { const id = 1001 + Math.max(-1, ...G.ms.filter(m => m.k === 'bot').map(m => m.id - 1000)), [x, z] = spawnPt(1, i % 4 + (i > 3 ? .5 : 0)); addBot(id, 1, x, z) } while (G.ms.filter(m => m.k === 'bot').length > want) { const m = G.ms.filter(m => m.k === 'bot').pop(); rmBot(m); G.ms.splice(G.ms.indexOf(m), 1) }
+  const hu = NET.on === 1 ? Object.keys(NET.pl || {}).length : 0; for (let i = G.al.length; i < ally - hu; i++) { const id = 2001 + Math.max(0, ...G.al.map(m => m.id - 2000)), [x, z] = spawnPt(0, i % 4 + (i > 3 ? .5 : 0)); addBot(id, 0, x, z) }
   [...G.al, ...G.ms].filter(m => m.k === 'bot').forEach((m, i) => cfArm(m, CFBG[i % CFBG.length]));
   if (c === 'g') { G.ms.filter(m => m.k === 'bot').forEach(m => { cfLook(m, 'ghost'); m.mx = m.hp = [1.4, 2, 2.6][D] }); toast(t('cfGhost')); CF.goal = [20, 30, 40][D] }
   if (c === 't') CF.goal = [30, 45, 60][D], CF.tl = 600;
@@ -876,7 +887,7 @@ function cfGhostFade(m, dt) { const v = Math.hypot(m.vx || 0, m.vz || 0), near =
     if (c === 'z' && !m.zb && killerZ) { d0.apply(this, arguments); m.rt = 1.6; cfTurn(m); return }
     d0.apply(this, arguments); if (c === 'b') m.rt = 1e9; if (c === 'z' && m.zb) m.rt = 3; if (c === 't' || c === 'g') { /* G.sa / G.sb already counted by the team match */ } } }
 function cfTurn(m) { // a human caught by a zombie joins the zombie side
-  const zT = CF.pz ? 0 : 1, from = m.tm === 0 ? G.al : G.ms, to = zT === 0 ? G.al : G.ms; if (m.tm !== zT) { from.splice(from.indexOf(m), 1); to.push(m); m.tm = zT } cfZomb(m, 1); feed(who(m.id), t('cfZ'), 1) }
+  const zT = CF.pz && !NET.on ? 0 : 1, from = m.tm === 0 ? G.al : G.ms, to = zT === 0 ? G.al : G.ms; if (m.tm !== zT) { from.splice(from.indexOf(m), 1); to.push(m); m.tm = zT } cfZomb(m, 1); feed(who(m.id), t('cfZ'), 1) }
 { const d0 = iAmDown; iAmDown = function () { if (!cfMode()) return d0.apply(this, arguments); const c = CF.on;
     if (c === 'z' && !CF.pz) { const k = [...G.al, ...G.ms].find(q => q.id === G.hitBy); if (k && k.zb) { G.down = .01; G.hp = 100; cfMeZombie(); return } }
     d0.apply(this, arguments); if (c === 'b') G.down = 1e9 } }
@@ -887,7 +898,7 @@ function cfMeZombie() { // the player turns: swap the sides so the zombies are n
 { const f0 = frame; frame = function (n) { f0(n); try { if (cfMode()) cfTick(n) } catch (e) { console.warn(e) } } }
 let cfT0 = 0;
 function cfTick(nw) { const dt = Math.min(.1, (nw - (cfT0 || nw)) / 1000); cfT0 = nw; if (G.end || G.pause) return; const c = CF.on; CF.t += dt; G.clk = 9e9; G.goal = 9999;
-  if (CF.pz && gun) { gun.visible = false; CF.bite = (CF.bite || 0) - dt; if (fire && CF.bite <= 0) { CF.bite = .6; let b = null, bd = 2.3; for (const m of G.ms) if (!m.ok && m.k === 'bot') { const d = Math.hypot(m.x - G.p.x, m.z - G.p.z); if (d < bd && Math.abs(angd(Math.atan2(m.x - G.p.x, m.z - G.p.z), G.yaw + PI)) < 1.3) { bd = d; b = m } } if (b) { b.hp -= 2.6; b.hit = .2; Au.fx('hit'); if (b.hp <= 0) botDown(b, NET.id) } } }
+  if (CF.pz && gun) { gun.visible = false; if (NET.on) G.iv = 9; CF.bite = (CF.bite || 0) - dt; if (fire && CF.bite <= 0) { CF.bite = .6; let b = null, bd = 2.3; for (const m of G.ms) if (!m.ok && m.k === 'bot') { const d = Math.hypot(m.x - G.p.x, m.z - G.p.z); if (d < bd && Math.abs(angd(Math.atan2(m.x - G.p.x, m.z - G.p.z), G.yaw + PI)) < 1.3) { bd = d; b = m } } if (b) { b.hp -= 2.6; b.hit = .2; Au.fx('hit'); if (b.hp <= 0) botDown(b, NET.id) } } }
   if (c === 't' || c === 'g') { CF.tl -= dt; if (G.sa >= CF.goal) return finish(1); if (G.sb >= CF.goal) return finish(0, 'lose'); if (CF.tl <= 0) return finish(G.sa >= G.sb ? 1 : 0, 'time') }
   if (c === 'z') { CF.tl -= dt; const hum = [...G.al, ...G.ms].filter(m => m.k === 'bot' && !m.zb).length + (CF.pz ? 0 : 1); if (hum <= 0) return finish(CF.pz ? 1 : 0, CF.pz ? '' : 'lose'); if (CF.tl <= 0) return finish(CF.pz ? 0 : 1, 'time') }
   if (c === 'b') cfBombTick(dt) }
@@ -905,7 +916,7 @@ function cfBtn(txt, p) { let b = document.getElementById('cfAct'); if (!b) { b =
   if (!txt) { b.style.display = 'none'; return } b.style.display = ''; b.innerHTML = `<i style="position:absolute;left:0;top:0;bottom:0;width:${Math.round(p * 100)}%;background:rgba(255,255,255,.35)"></i><span style="position:relative">${txt}</span>` }
 function cfRoundEnd(usWin, why) { if (CF.end) return; CF.end = 1; usWin ? CF.ra++ : CF.rb++; cfBtn(null); toast((why ? why + ' • ' : '') + t(usWin ? 'cfWinR' : 'cfLoseR')); Au.fx(usWin ? 'win' : 'lose'); sbar();
   CF.nx = 4 }
-function cfBombTick(dt) { if (CF.end) { CF.nx -= dt; if (CF.nx <= 0) { CF.end = 0; if (CF.ra >= 4) return finish(1); if (CF.rb >= 4) return finish(0, 'lose'); cfRound() } return } const us = G.al.filter(m => !m.ok).length + (G.down ? 0 : 1), them = G.ms.filter(m => m.k === 'bot' && !m.ok).length, att = CF.att;
+function cfBombTick(dt) { if (CF.end) { CF.nx -= dt; if (CF.nx <= 0) { CF.end = 0; if (CF.ra >= 4) return finish(1); if (CF.rb >= 4) return finish(0, 'lose'); cfRound() } return } const us = G.al.filter(m => !m.ok).length + (G.down ? 0 : 1) + (NET.on === 1 ? cfHuman().length : 0), them = G.ms.filter(m => m.k === 'bot' && !m.ok).length, att = CF.att;
   if (G.down && G.down > 100) { $('down').textContent = t('cfWait') }
   if (!CF.bomb) { CF.rt -= dt; if (CF.carrier === 'me' && G.down) { const b = G.al.find(m => !m.ok); CF.carrier = b ? b.id : null } if (CF.carrier !== 'me' && CF.carrier != null) { const b = [...G.al, ...G.ms].find(m => m.id === CF.carrier); if (!b || b.ok) { const l = (att === 0 ? G.al : G.ms.filter(m => m.k === 'bot')).filter(m => !m.ok); CF.carrier = l.length ? l[0].id : (att === 0 && !G.down ? 'me' : null) } }
     if ((att === 0 ? us : them) <= 0) return cfRoundEnd(att === 1); if ((att === 0 ? them : us) <= 0) return cfRoundEnd(att === 0); if (CF.rt <= 0) return cfRoundEnd(att === 1);
@@ -938,4 +949,56 @@ function cfDefuse() { CF.prog = 0; cfBtn(null); toast(t('cfDefused')); Au.fx('cl
 // cards on the modes screen
 Object.assign(MDC9, { cf_t: '#ff3f3f', cf_b: '#ff9a2e', cf_g: '#9ad8ff', cf_z: '#63d64a' });
 for (const [k, f] of [['cf_t', 'tdm'], ['cf_b', 'dom'], ['cf_g', 'hide'], ['cf_z', 'giant']]) if (!MDPIC9[k] && MDPIC9[f]) MDPIC9[k] = MDPIC9[f];
+
+;// ===== cfnet10.js =====
+// 10.1 The "Cross" modes online: the host runs the match and tells everyone which bots are ghosts or zombies,
+// where the bomb is and how the rounds stand; friends can plant, defuse, and turn into zombies too.
+const CFN2 = { st: 0, zp: new Set(), rd: 0 };
+const cfHuman = () => Object.values(NET.pl || {}).filter(q => q.w === 'play' && q.hp > 0);
+{ const e0 = netEvent; netEvent = function (e) { if (e && e.e === 'm') { let m = null; try { m = JSON.parse(e.d) } catch (x) { } if (m && typeof m === 'object') {
+      if (m.t === 'go' && NET.on === 2) CF.gon = CFM['cf_' + m.cf] ? m.cf : null;
+      if (m.t === 'cf' && NET.on === 2) { cfGuestState(m); return }
+      if (NET.on === 1 && NET.pl[e.i] && cfMode()) { if (m.t === 'cfa') { cfAct(m.a, e.i); return } if (m.t === 'cfz') { CFN2.zp.add(e.i); return } if (m.t === 'hit' && CF.on === 'z' && CFN2.zp.has(e.i)) { const b = [...G.al, ...G.ms].find(z => z.id === m.m && z.k === 'bot' && !z.ok && !z.zb); if (b) { b.hp -= nn(+m.d, 0, 5); b.hit = .2; if (b.hp <= 0) botDown(b, e.i) } return } } } }
+    return e0.apply(this, arguments) } }
+// a friend picks up the kind of match from the host's first state message
+{ const b0 = begin; begin = function () { if (NET.on === 2) { CF.on = null; cfClean() } return b0.apply(this, arguments) } }
+function cfGuestInit(g) { if (!CF.nm0) { CF.nm0 = {}; for (const l in STR) { CF.nm0[l] = STR[l].md_tdm; STR[l].md_tdm = STR[l]['md_cf_' + g] } } CF.on = g; CF.objs = []; CF.t = 0; CF.pz = 0; CFN2.rd = 0;
+  if (!cfIsReal(P.gun)) { P.gun0 = P.gun; P.gun = 'rq_ar3'; toast(t('cfRealG')) } gunKey = ''; arm(); G.cur = cur(); toast(t('md_cf_' + g)) }
+{ const o0 = cfStart; cfStart = function () { CFN2.zp = new Set(); return o0.apply(this, arguments) } }
+// host: share the match state a few times a second
+{ const t0 = cfTick; cfTick = function (nw) { t0.apply(this, arguments); if (NET.on !== 1 || !cfMode()) return; if (nw - CFN2.st < 300) return; CFN2.st = nw;
+    const all = [...G.al, ...G.ms].filter(m => m.k === 'bot'); nsend({ t: 'cf', c: CF.on, tl: Math.round(CF.tl || 0), gl: CF.goal || 0, gh: all.filter(m => m.gh).map(m => m.id), zb: all.filter(m => m.zb).map(m => m.id), zp: [...CFN2.zp, ...(CF.pz ? [0] : [])],
+      ...(CF.on === 'b' ? { ra: CF.ra, rb: CF.rb, rd: CF.rd, att: CF.att, rt: Math.round(CF.rt), s: (CF.sites || []).map(s => [f2(s.x), f2(s.z)]), b: CF.bomb ? [f2(CF.bomb.x), f2(CF.bomb.z), f2(CF.bomb.t)] : 0, e: CF.end ? 1 : 0 } : {}) }) } }
+// friend: show what the host says
+function cfGuestState(m) { if (!CF.on && scr === 'play' && CUR.mode === 'tdm' && CFM['cf_' + m.c]) cfGuestInit(m.c); if (!cfMode() || CF.on !== m.c) return; CF.tl = +m.tl || 0; CF.goal = +m.gl || 0; const gh = new Set(m.gh || []), zb = new Set(m.zb || []); CF.zbS = zb;
+  for (const b of [...G.al, ...G.ms]) if (b.k === 'bot') { const want = zb.has(b.id) ? 'zombie' : gh.has(b.id) ? 'ghost' : null, cur = b.zb ? 'zombie' : b.gh ? 'ghost' : null; if (want !== cur) { if (want === 'zombie') cfZomb(b, 1); else cfLook(b, want) } }
+  cfZList(); CFN2.zpl = new Set(m.zp || []);
+  if (m.c === 'b') { const nr = +m.rd; Object.assign(CF, { ra: +m.ra, rb: +m.rb, att: +m.att, rt: +m.rt, end: m.e ? 1 : 0 }); if (nr !== CFN2.rd) { CFN2.rd = nr; CF.rd = nr; for (const o of CF.objs || []) sc.remove(o); CF.objs = []; CF.sites = (m.s || []).map((p, i) => ({ x: +p[0], z: +p[1], n: 'AB'[i] })); CF.sites.forEach(s => cfMark(s.x, s.z, s.n, '#ff9a2e')); CF.bomb = null; CF.prog = 0; if (G.down) { G.down = 0; G.hp = 100; iAmBack(); $('down').style.display = 'none' } toast(t('cfRound', { n: nr }) + ' • ' + t(CF.att === 0 ? 'cfAtt' : 'cfDef')) }
+    if (m.b && !CF.bomb) { const g = new T.Group(), bx = new T.Mesh(new T.BoxGeometry(.5, .3, .35), new T.MeshStandardMaterial({ color: '#3a3f2a' })), l = new T.Mesh(new T.SphereGeometry(.08, 8, 6), new T.MeshBasicMaterial({ color: '#ff2020' })); bx.position.y = .15; l.position.y = .34; g.add(bx, l); g.position.set(+m.b[0], floorBox(+m.b[0], 3, +m.b[1]) || 0, +m.b[1]); sc.add(g); CF.objs.push(g); CF.bomb = { x: +m.b[0], z: +m.b[1], t: +m.b[2], beep: 0, l } }
+    if (CF.bomb && m.b) CF.bomb.t = +m.b[2]; if (!m.b && CF.bomb) { CF.bomb = null } } sbar() }
+// friend: converted allies are zombies now and belong with the enemies, so their shots can hit them
+function cfZList() { if (NET.on !== 2) return; const zb = CF.zbS || new Set(); for (const b of G.al.slice()) if (b.k === 'bot' && zb.has(b.id)) { G.al.splice(G.al.indexOf(b), 1); G.ms.push(b); b.tm = 1 } }
+{ const g0 = guestMs; guestMs = function (l) { if (!(cfMode() && NET.on === 2)) return g0.apply(this, arguments); const mv = G.ms.filter(b => b.k === 'bot' && b.id >= 2000); for (const b of mv) { G.ms.splice(G.ms.indexOf(b), 1); G.al.push(b) } const r = g0.apply(this, arguments); cfZList(); return r } }
+// friend: the rest of the per-frame work (bomb buttons, zombie bites, beeps)
+{ const t0 = cfTick; cfTick = function (nw) { if (NET.on !== 2) return t0.apply(this, arguments); const dt = Math.min(.1, (nw - (CFN2.t || nw)) / 1000); CFN2.t = nw; if (G.end) return; G.clk = 9e9; G.goal = 9999;
+    if (CF.pz && gun) { gun.visible = false; G.iv = 9; CF.bite = (CF.bite || 0) - dt; if (fire && CF.bite <= 0) { CF.bite = .6; let b = null, bd = 2.3; for (const m of [...G.ms, ...G.al]) if (!m.ok && m.k === 'bot' && !m.zb) { const d = Math.hypot(m.x - G.p.x, m.z - G.p.z); if (d < bd) { bd = d; b = m } } if (b) { Au.fx('hit'); nsend({ t: 'hit', m: b.id, d: 2.6, fx: '', b: 0, c: '#63d64a' }) } } }
+    if (CF.on === 'b') { if (G.down && G.down > 100) $('down').textContent = t('cfWait'); if (CF.end) { cfBtn(null); return }
+      if (!CF.bomb && CF.att === 0 && !G.down) { const s = (CF.sites || []).findIndex(s => Math.hypot(s.x - G.p.x, s.z - G.p.z) < 4); if (s >= 0) { if (CF.hold) { CF.prog += dt / 3; if (CF.prog >= 1) { CF.prog = 0; CF.hold = 0; nsend({ t: 'cfa', a: 'p' + s }) } } else CF.prog = Math.max(0, CF.prog - dt); cfBtn(t('cfPlant'), CF.prog) } else { CF.prog = 0; cfBtn(null) } }
+      else if (CF.bomb && CF.att === 1 && !G.down && Math.hypot(G.p.x - CF.bomb.x, G.p.z - CF.bomb.z) < 2.6) { if (CF.hold) { CF.prog += dt / 5; if (CF.prog >= 1) { CF.prog = 0; CF.hold = 0; nsend({ t: 'cfa', a: 'd' }) } } else CF.prog = Math.max(0, CF.prog - dt); cfBtn(t('cfDefuse'), CF.prog) } else cfBtn(null);
+      if (CF.bomb) { CF.bomb.beep -= dt; if (CF.bomb.beep <= 0) { CF.bomb.beep = CF.bomb.t > 10 ? 1 : CF.bomb.t > 4 ? .5 : .22; Au.at(CF.bomb.x - G.p.x, CF.bomb.z - G.p.z, G.yaw, 'equip'); CF.bomb.l.visible = !CF.bomb.l.visible } } } } }
+// host: a friend planted, defused, or got bitten
+function cfAct(a, i) { if (CF.on !== 'b' || CF.end) return; const q = NET.pl[i]; if (!q) return;
+  if (a[0] === 'p' && !CF.bomb && CF.att === 0) { const s = CF.sites[+a[1]]; if (s && Math.hypot(s.x - q.x, s.z - q.z) < 5) { CF.carrier = 'p' + i; const px = G.p.x, pz = G.p.z; cfPlantAt(s, q.x, q.z) } }
+  if (a === 'd' && CF.bomb && CF.att === 1 && Math.hypot(CF.bomb.x - q.x, CF.bomb.z - q.z) < 3.2) cfDefuse() }
+function cfPlantAt(s, x, z) { const c = CF.carrier; CF.carrier = 'me'; const p = { x: G.p.x, z: G.p.z }; G.p.x = x; G.p.z = z; try { cfPlant(s) } finally { G.p.x = p.x; G.p.z = p.z; CF.carrier = c } }
+// in a shared match, zombies and ghosts can also reach friends: their bite travels as a very short shot
+{ const s0 = botStep; botStep = function (m, dt) { const r = s0.apply(this, arguments); if (NET.on !== 1 || !cfMode() || !m.mel || m.ok) return r;
+    m.mr = (m.mr || 0) - dt; if (m.mr > 0) return r; for (const q of cfHuman()) { if (CF.on === 'z' && CFN2.zp.has(q.i)) continue; const dx = q.x - m.x, dz = q.z - m.z, d = Math.hypot(dx, dz); if (d < 1.6) { m.mr = .85; const y = (q.y || 0) + 1, s = .4; nsend({ t: 'bs', x: f2(q.x - dx / d * s), y: f2(y), z: f2(q.z - dz / d * s), a: f2(dx / d * 6), b: 0, c: f2(dz / d * 6), m: 1, o: m.id, d: m.zb ? 34 : 55 }, q.i); break } } return r } }
+// counting humans and the end of the zombie match when friends are playing
+{ const t0 = cfTick; cfTick = function (nw) { if (NET.on === 1 && cfMode() && CF.on === 'z' && !G.end) { const hum = [...G.al, ...G.ms].filter(m => m.k === 'bot' && !m.zb).length + (CF.pz ? 0 : 1) + cfHuman().filter(q => !CFN2.zp.has(q.i)).length; if (hum <= 0) { const any = CF.pz || CFN2.zp.size; return finish(any ? 1 : 0, any ? '' : 'lose') } } return t0.apply(this, arguments) } }
+// online, the player who turns stays on our side but the bots ignore them; their bite still turns humans
+{ const z0 = cfMeZombie; cfMeZombie = function () { if (!NET.on) return z0.apply(this, arguments); CF.pz = 1; G.iv = 9; cfMeLook(1); toast(t('cfZom')); Au.fx('roar'); G.hp = 100; if (NET.on === 2) nsend({ t: 'cfz' }); sbar() } }
+{ const d0 = botDown; botDown = function (m, by) { if (NET.on === 1 && cfMode() && CF.on === 'z' && !m.zb && !m.ok && (CFN2.zp.has(by) || (by === NET.id && CF.pz))) { const r = d0.call(this, m, by); if (!m.zb) { m.rt = 1.6; cfTurn(m) } return r } return d0.apply(this, arguments) } }
+{ const i0 = iAmDown; iAmDown = function () { if (NET.on === 2 && cfMode() && CF.on === 'z' && !CF.pz) { const k = [...G.al, ...G.ms].find(q => q.id === G.hitBy); if (k && k.zb) { G.down = .01; G.hp = 100; cfMeZombie(); return } } const r = i0.apply(this, arguments); if (NET.on === 2 && cfMode() && CF.on === 'b') G.down = 1e9; return r } }
+{ const s0 = sbar; sbar = function () { if (cfMode() && CF.on === 'z' && NET.on) { const pl = cfHuman(), zp = NET.on === 1 ? CFN2.zp : (CFN2.zpl || new Set()); const hum = [...G.al, ...G.ms].filter(m => m.k === 'bot' && !m.zb).length + (CF.pz ? 0 : 1) + pl.filter(q => !zp.has(q.i)).length, zom = [...G.al, ...G.ms].filter(m => m.k === 'bot' && m.zb).length + (CF.pz ? 1 : 0) + pl.filter(q => zp.has(q.i)).length; const mm = s => num(Math.floor(Math.max(0, s) / 60)) + ':' + num(String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')); const h = `<div class="a"><small>${t('cfHum')}</small><b>${num(hum)}</b></div><div class="m"><b>${mm(CF.tl)}</b><small>${CF.pz ? t('cfZom') : ''}</small></div><div class="b"><small>${t('cfZ')}</small><b>${num(zom)}</b></div>`; if (G.sbh !== h) { G.sbh = h; $('sb').innerHTML = h } return } return s0.apply(this, arguments) } }
 
