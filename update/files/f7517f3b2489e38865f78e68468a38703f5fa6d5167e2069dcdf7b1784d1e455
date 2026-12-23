@@ -1,0 +1,90 @@
+/* ---------- 8.3: characters that are not people: animals, robots and friendly monsters ---------- */
+// id, Arabic, English, rarity, look: b body, w belly, e ears, s snout, y eyes, t tail, x extras, m metal/shiny, f floats
+const CR9 = [
+  ['robot', 'الروبوت الحديدي', 'Iron Robot', 1, { b: '#9aa6b2', w: '#d8dee6', e: 'antenna', s: 'grill', y: 'visor', m: 1 }],
+  ['goldbot', 'الروبوت الذهبي', 'Golden Robot', 3, { b: '#e0b04a', w: '#fff1b8', e: 'antenna', s: 'grill', y: 'visor', m: 1, x: 'jet' }],
+  ['penguin', 'البطريق', 'Penguin', 0, { b: '#22252e', w: '#f4f4f0', e: 'none', s: 'beak', y: 'big', ft: '#ffb02a' }],
+  ['bear', 'الدبدوب', 'Teddy Bear', 0, { b: '#a8693a', w: '#e8c49a', e: 'bear', s: 'muzzle', y: 'normal', t: 'stub' }],
+  ['panda', 'الباندا', 'Panda', 1, { b: '#f4f4f0', w: '#f4f4f0', e: 'bear', ec: '#1d1f24', s: 'muzzle', y: 'patch', lc: '#1d1f24', ac: '#1d1f24' }],
+  ['cat', 'القط مشمش', 'Apricot Cat', 0, { b: '#f0a24a', w: '#fff1dc', e: 'cat', s: 'nose', y: 'big', t: 'cat' }],
+  ['fox', 'الثعلب', 'Fox', 1, { b: '#e8702a', w: '#fff6ea', e: 'cat', s: 'muzzle', y: 'normal', t: 'fox' }],
+  ['bunny', 'الأرنب', 'Bunny', 0, { b: '#f2f0ec', w: '#ffd6e2', e: 'bunny', s: 'nose', y: 'big', t: 'stub' }],
+  ['frog', 'الضفدع', 'Frog', 0, { b: '#5cc24a', w: '#d8f0a0', e: 'frog', s: 'none', y: 'top', m: 2 }],
+  ['lion', 'الأسد', 'Lion', 2, { b: '#e8b04a', w: '#fff1cc', e: 'bear', s: 'muzzle', y: 'normal', t: 'lion', x: 'mane' }],
+  ['monkey', 'القرد', 'Monkey', 0, { b: '#7a4a2a', w: '#f0c89a', e: 'monkey', s: 'muzzle', y: 'normal', t: 'cat' }],
+  ['tiger', 'النمر', 'Tiger', 2, { b: '#f0862a', w: '#fff6ea', e: 'bear', s: 'muzzle', y: 'normal', t: 'cat', x: 'stripes' }],
+  ['trex', 'الديناصور ريكس', 'T-Rex', 2, { b: '#4caa4a', w: '#e8e0a0', e: 'none', s: 'jaw', y: 'normal', t: 'dino', x: 'spikes' }],
+  ['dragon', 'التنين المجنّح', 'Winged Dragon', 3, { b: '#b8263a', w: '#ffd27a', e: 'horns', s: 'jaw', y: 'normal', t: 'dino', x: 'wings spikes' }],
+  ['alien', 'الفضائي', 'Alien', 1, { b: '#7ae05a', w: '#c8f5a8', e: 'antenna', s: 'none', y: 'alien', m: 2 }],
+  ['slime', 'السلايم', 'Slime', 0, { b: '#38b6ff', w: '#a8e4ff', e: 'none', s: 'none', y: 'big', m: 2, x: 'blob' }],
+  ['cyclops', 'الوحش أبو عين', 'Cyclops', 2, { b: '#8d5ad8', w: '#c8a8f0', e: 'horns', s: 'teeth', y: 'one' }],
+  ['ghost', 'الشبح اللطيف', 'Friendly Ghost', 1, { b: '#f4f6ff', w: '#f4f6ff', e: 'none', s: 'none', y: 'big', f: 1, x: 'ghost' }],
+  ['octopus', 'الأخطبوط', 'Octopus', 2, { b: '#ff6f9a', w: '#ffc2d4', e: 'none', s: 'none', y: 'big', f: 1, x: 'tent', m: 2 }],
+  ['shark', 'القرش', 'Shark', 2, { b: '#5f86a8', w: '#f0f4f8', e: 'none', s: 'teeth', y: 'normal', t: 'fish', x: 'fin' }],
+  ['owl', 'البومة', 'Owl', 1, { b: '#8a6440', w: '#e8d2ac', e: 'tuft', s: 'beak', y: 'owl', x: 'wings' }],
+  ['chick', 'الكتكوت', 'Chick', 0, { b: '#ffd23c', w: '#fff1a0', e: 'tuft', s: 'beak', y: 'big', ft: '#ff9d3c', x: 'wings' }],
+  ['duck', 'البطة', 'Duck', 0, { b: '#f4f4f0', w: '#ffffff', e: 'none', s: 'bill', y: 'normal', ft: '#ff9d3c', x: 'wings' }],
+  ['pumpkin', 'رأس القرع', 'Pumpkin Head', 1, { b: '#3a6a3a', w: '#4f8a4a', h: '#ff8a1f', e: 'stem', s: 'carve', y: 'carve' }],
+  ['snowman', 'رجل التلج', 'Snowman', 1, { b: '#f6f8ff', w: '#f6f8ff', e: 'tophat', s: 'carrot', y: 'coal', x: 'scarf' }],
+  ['unicorn', 'المهر السحري', 'Magic Pony', 3, { b: '#fff4fa', w: '#ffe0f0', e: 'unicorn', s: 'muzzle', y: 'big', t: 'rainbow', x: 'mane9' }],
+  ['knightbot', 'الفارس الآلي', 'Robo Knight', 3, { b: '#5a6a80', w: '#c9d2df', e: 'horns', s: 'grill', y: 'visor', m: 1, x: 'cape' }],
+  ['prince', 'الدب الأمير', 'Prince Bear', 2, { b: '#c08a5a', w: '#f0d6b0', e: 'bear', s: 'muzzle', y: 'normal', t: 'stub', x: 'crown cape' }]
+];
+CR9.forEach(([id, ar, en, r, L]) => { CH9.push([id, ar, en, 'adam', 'splash', 0, 'none', r, '', L]); CHI9[id] = { id, cr: L, r }; PRICE['c9_' + id] = PR9[r]; for (const l in STR) STR[l]['c9_' + id] = l === 'ar' ? ar : en });
+
+const CRM = {}, crMat = (k, f) => CRM[k] || (CRM[k] = f());
+function makeCreature(L) {
+  const root = new T.Group(), shine = L.m === 1 ? 'm' : L.m === 2 ? 's' : 'f', mat = crMat(shine, () => new T.MeshStandardMaterial({ vertexColors: true, roughness: shine === 'm' ? .28 : shine === 's' ? .18 : .78, metalness: shine === 'm' ? .75 : 0, envMapIntensity: shine === 'f' ? .6 : 1.2 })), eyeM = crMat('eye', () => new T.MeshStandardMaterial({ vertexColors: true, roughness: .08, envMapIntensity: 1.3 }));
+  const mk = (b, m = mat) => { const o = b.mesh(m); o.castShadow = true; return o }, G = () => new T.Group(), b = L.b, w = L.w, hc = L.h || b;
+  const fl = !!L.f, LL = fl ? .3 : L.x && L.x.includes('blob') ? .22 : .44, hips = G(); hips.position.y = LL; root.add(hips);
+  // body
+  let B = new Build(); if (L.x && L.x.includes('ghost')) { B.add(sph(24), b, 0, .28, 0, 0, 0, 0, .36, .55, .34); for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; B.add(cone(10), b, Math.sin(a) * .28, -.24, Math.cos(a) * .26, PI, 0, 0, .1, .22, .1) } } else if (L.x && L.x.includes('blob')) B.add(sph(24), b, 0, .25, 0, 0, 0, 0, .46, .5, .42); else B.add(sph(24), b, 0, .3, 0, 0, 0, 0, .3, .38, .26).add(sph(20), w, 0, .27, .1, 0, 0, 0, .22, .28, .18);
+  if (L.x && L.x.includes('stripes')) for (let i = 0; i < 4; i++) B.add(tor(.12, .5, 16), '#2a1d14', 0, .12 + i * .12, 0, PI / 2, 0, i * .3, .29, .25, .2);
+  if (L.x && L.x.includes('scarf')) B.add(tor(.3, 2, 24), '#e0463c', 0, .64, 0, PI / 2, 0, 0, .24, .22, .3).add(box(.08, .3, .03, .01), '#e0463c', .1, .45, .2, .2);
+  if (L.m === 1) B.add(box(.22, .18, .04, .02), '#2a3a48', 0, .36, .25).add(sph(8), '#38ff9a', -.05, .38, .27, 0, 0, 0, .025).add(sph(8), '#ff4f6b', .05, .38, .27, 0, 0, 0, .025);
+  hips.add(mk(B));
+  if (L.x && L.x.includes('wings')) { const W9 = G(); W9.position.set(0, .42, -.2); const wb = new Build(); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) wb.add(sph(14), i % 2 ? b : w, s * (.2 + i * .1), .05 - i * .06, -.02, 0, 0, s * (.6 + i * .3), .06, .26 - i * .04, .02); W9.add(mk(wb)); hips.add(W9); root.userData.wg = W9 }
+  if (L.x && L.x.includes('spikes')) { const s9 = new Build(); for (let i = 0; i < 4; i++) s9.add(cone(6), w, 0, .55 - i * .14, -.25 + i * .02, -.5, 0, 0, .04, .12, .06); hips.add(mk(s9)) }
+  if (L.x && L.x.includes('fin')) { const s9 = new Build(); s9.add(cone(4), b, 0, .62, -.18, -.6, 0, 0, .03, .3, .16); hips.add(mk(s9)) }
+  if (L.x && L.x.includes('cape')) { const c = new T.Mesh(capeG9(), new T.MeshStandardMaterial({ color: L.x.includes('crown') ? '#a51f2d' : '#1d3a8a', roughness: .75, side: T.DoubleSide })); c.position.set(0, .66, -.22); c.scale.set(1.2, .9, 1); hips.add(c) }
+  if (L.x && L.x.includes('jet')) { const s9 = new Build(); for (const s of [-1, 1]) s9.add(cyl(.8, 1, 16), '#c9d2df', s * .1, .35, -.3, 0, 0, 0, .07, .3, .07).add(cone(12), '#ff7a1f', s * .1, .14, -.3, PI, 0, 0, .05, .14, .05); hips.add(mk(s9)) }
+  // tail
+  if (L.t) { const tg = G(); tg.position.set(0, .14, -.24); const s9 = new Build(); if (L.t === 'cat' || L.t === 'lion') { for (let i = 0; i < 6; i++) s9.add(sph(10), b, 0, i * .07, -i * .05 - Math.sin(i * .5) * .03, 0, 0, 0, .045); if (L.t === 'lion') s9.add(sph(12), '#8a4a1a', 0, .42, -.3, 0, 0, 0, .08) } else if (L.t === 'fox') s9.add(sph(16), b, 0, .1, -.22, -.9, 0, 0, .12, .3, .12).add(sph(12), '#fff6ea', 0, .3, -.38, -.9, 0, 0, .08, .1, .08); else if (L.t === 'dino') s9.add(cone(16), b, 0, -.02, -.3, -1.4, 0, 0, .16, .62, .12); else if (L.t === 'fish') s9.add(cone(4), b, 0, .02, -.25, -1.5, 0, 0, .1, .3, .12).add(box(.03, .3, .2, .01), b, 0, .02, -.52, 0, 0, 0); else if (L.t === 'rainbow') ['#ff4f6b', '#ffd23c', '#4fdc6e', '#38b6ff', '#c58cff'].forEach((c, i) => s9.add(sph(10), c, 0, .1 - i * .06, -.12 - i * .08, 0, 0, 0, .07)); else s9.add(sph(12), w, 0, 0, -.02, 0, 0, 0, .08); tg.add(mk(s9)); hips.add(tg); root.userData.tl = tg }
+  // head
+  const hd = G(); hd.position.set(0, L.x && L.x.includes('blob') ? .5 : .72, 0); hips.add(hd); const R = L.x && (L.x.includes('blob') || L.x.includes('ghost') || L.x.includes('tent')) ? .0 : .27, H = new Build();
+  if (R) { if (L.s === 'carve') H.add(sph(20), hc, 0, .2, 0, 0, 0, 0, .33, .27, .3); else if (L.m === 1) H.add(box(.5, .42, .44, .1), b, 0, .2, 0); else H.add(sph(24), hc, 0, .2, 0, 0, 0, 0, R, R * .95, R * .92); if (L.s === 'carve') for (let i = 0; i < 6; i++) H.add(tor(.2, 2, 16), '#d86a10', 0, .2, 0, 0, i / 6 * PI, 0, .33, .27, .3) }
+  const fz = L.x && L.x.includes('blob') ? .42 : L.x && (L.x.includes('ghost') || L.x.includes('tent')) ? .34 : L.m === 1 ? .225 : R * .9, ey = L.x && L.x.includes('blob') ? -.2 : L.x && L.x.includes('ghost') ? -.15 : L.x && L.x.includes('tent') ? -.1 : .24, E = new Build();
+  const eye = (x, y, s, pc = '#14161c') => E.add(sph(16), '#ffffff', x, y, fz - .02, 0, 0, 0, s, s * 1.1, s * .6).add(sph(12), pc, x, y, fz + s * .35, 0, 0, 0, s * .55, s * .6, s * .3).add(sph(8), '#ffffff', x + s * .2, y + s * .25, fz + s * .55, 0, 0, 0, s * .18);
+  if (L.y === 'visor') E.add(box(.38, .1, .04, .03), '#38d6ff', 0, .24, fz + .01); else if (L.y === 'one') eye(0, ey + .02, .11, '#2a6a1a'); else if (L.y === 'alien') { E.add(sph(16), '#14161c', -.1, ey, fz - .03, 0, 0, -.4, .09, .06, .04).add(sph(16), '#14161c', .1, ey, fz - .03, 0, 0, .4, .09, .06, .04) } else if (L.y === 'top') { eye(-.11, .42, .08); eye(.11, .42, .08) } else if (L.y === 'carve') { for (const s of [-1, 1]) E.add(cone(3), '#2a1406', s * .1, .27, .27, -PI / 2 + .3, 0, 0, .06, .04, .06) } else if (L.y === 'coal') { for (const s of [-1, 1]) E.add(sph(8), '#1b1d24', s * .08, .27, .24, 0, 0, 0, .03) } else if (L.y === 'patch') { for (const s of [-1, 1]) E.add(sph(14), '#1d1f24', s * .09, .25, .22, 0, 0, s * .4, .07, .055, .04); eye(-.09, .25, .045); eye(.09, .25, .045) } else if (L.y === 'owl') { for (const s of [-1, 1]) { E.add(sph(16), '#f4e8c8', s * .1, .25, .2, 0, 0, 0, .1, .1, .05); eye(s * .1, .25, .065, '#2a1406') } } else { const s = L.y === 'big' ? .07 : .055; eye(-.09, ey, s); eye(.09, ey, s) }
+  const S = E; if (L.s === 'beak') S.add(cone(8), '#ffb02a', 0, .15, fz + .04, PI / 2, 0, 0, .05, .1, .04); if (L.s === 'bill') S.add(sph(12), '#ff9d3c', 0, .14, fz + .03, 0, 0, 0, .1, .035, .09); if (L.s === 'nose') S.add(sph(10), '#ff7fa0', 0, .16, fz + .01, 0, 0, 0, .03, .025, .02); if (L.s === 'muzzle') S.add(sph(16), w, 0, .13, fz - .03, 0, 0, 0, .12, .085, .08).add(sph(10), '#2a1d14', 0, .17, fz + .04, 0, 0, 0, .035, .025, .02); if (L.s === 'jaw') S.add(sph(16), b, 0, .12, fz + .02, 0, 0, 0, .16, .1, .14).add(box(.2, .02, .02, .005), '#ffffff', 0, .09, fz + .14); if (L.s === 'teeth') for (let i = 0; i < 4; i++) S.add(cone(3), '#ffffff', -.075 + i * .05, L.y === 'one' ? .07 : .1, fz + .0, PI, 0, 0, .02, .04, .015); if (L.s === 'grill') for (let i = 0; i < 3; i++) S.add(box(.2, .015, .02, .005), '#2a3440', 0, .07 + i * .035, fz + .005); if (L.s === 'carrot') S.add(cone(10), '#ff7a1f', 0, .18, fz + .1, PI / 2, 0, 0, .03, .2, .03); if (L.s === 'carve') S.add(box(.2, .05, .02, .02), '#2a1406', 0, .1, .29);
+  if (L.e === 'cat') for (const s of [-1, 1]) H.add(cone(4), b, s * .15, .43, 0, 0, PI / 4, -s * .3, .08, .16, .05); if (L.e === 'bear' || L.e === 'monkey') for (const s of [-1, 1]) H.add(sph(14), L.ec || (L.e === 'monkey' ? w : b), s * (L.e === 'monkey' ? .27 : .18), L.e === 'monkey' ? .22 : .4, 0, 0, 0, 0, .08, .08, .04); if (L.e === 'bunny') for (const s of [-1, 1]) H.add(sph(14), b, s * .08, .55, 0, 0, 0, -s * .15, .05, .2, .04).add(sph(12), '#ffb6cc', s * .08, .55, .02, 0, 0, -s * .15, .03, .15, .02); if (L.e === 'frog') { } if (L.e === 'antenna') for (const s of [-1, 1]) H.add(cyl(1, 1, 6), '#5a5f66', s * .09, .5, 0, 0, 0, s * .3, .012, .18, .012).add(sph(10), L.m === 1 ? '#ff4f6b' : '#ffd23c', s * .12, .59, 0, 0, 0, 0, .035);
+  if (L.e === 'horns') for (const s of [-1, 1]) H.add(cone(10), '#fff3c4', s * .14, .46, -.02, 0, 0, -s * .5, .04, .14, .04); if (L.e === 'tuft') for (const s of [-1, 1]) H.add(cone(4), b, s * .12, .45, 0, 0, 0, -s * .5, .04, .12, .03); if (L.e === 'stem') H.add(cyl(.7, 1, 8), '#4f7a2a', 0, .5, 0, .2, 0, 0, .035, .12, .035); if (L.e === 'unicorn') H.add(cone(12), '#ffd23c', 0, .53, .1, .5, 0, 0, .04, .22, .04).add(cone(4), b, -.15, .42, -.02, 0, 0, .3, .05, .1, .03).add(cone(4), b, .15, .42, -.02, 0, 0, -.3, .05, .1, .03);
+  if (L.e === 'tophat') H.add(cyl(1, 1, 24), '#14151a', 0, .42, 0, 0, 0, 0, .2, .02, .2).add(cyl(1, 1, 24), '#14151a', 0, .55, 0, 0, 0, 0, .13, .26, .13).add(cyl(1, 1, 24), '#e0463c', 0, .46, 0, 0, 0, 0, .135, .04, .135);
+  if (L.x && L.x.includes('mane')) { const C = L.x.includes('mane9') ? ['#ff7fb8', '#c58cff', '#38b6ff', '#ffd23c'] : ['#b8742a', '#a8642a']; for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; H.add(sph(10), C[i % C.length], Math.sin(a) * .25, .2 + Math.cos(a) * .25, -.08, 0, 0, 0, .1, .1, .08) } }
+  if (L.x && L.x.includes('crown')) { H.add(cyl(1.1, 1, 20), '#f2b824', 0, .48, 0, 0, 0, 0, .12, .06, .12); for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2; H.add(cone(5), '#f2b824', Math.sin(a) * .12, .55, Math.cos(a) * .12, 0, 0, 0, .025, .07, .025) } }
+  if (L.x && L.x.includes('tent')) { const tg = G(); for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2, s9 = new Build(); s9.add(cone(10), b, Math.sin(a) * .2, -.25, Math.cos(a) * .2, PI + Math.cos(a) * .4, 0, -Math.sin(a) * .4, .07, .45, .07); tg.add(mk(s9)) } hips.add(tg); root.userData.tn = tg }
+  if (H.p.length) hd.add(mk(H)); hd.add(mk(E, eyeM));
+  // arms and legs, each turning at the shoulder or hip
+  const ac = L.ac || b, arm = s => { const a = G(); a.position.set(s * (L.x && L.x.includes('blob') ? .42 : .31), .55, 0); const q = new Build(); if (!(L.x && (L.x.includes('ghost') || L.x.includes('tent')))) q.add(cap(.065, .26), ac, 0, -.18, 0).add(sph(12), L.m === 1 ? '#5a5f66' : ac, 0, -.36, 0, 0, 0, 0, .075); else q.add(cap(.06, .18), b, 0, -.14, 0); a.add(mk(q)); hips.add(a); return a };
+  const leg = s => { const g = G(); g.position.set(s * .13, LL, 0); const q = new Build(); if (!fl) q.add(cap(.08, Math.max(.05, LL - .2)), L.lc || (L.ft ? L.ft : b), 0, -LL / 2 + .02, 0).add(sph(14), L.ft || (L.m === 1 ? '#5a5f66' : L.lc || b), 0, -LL + .05, .05, 0, 0, 0, .1, .06, .14); g.add(mk(q)); root.add(g); return g };
+  const P = { hand: G() }; P.hand.scale.setScalar(.8); P.hand.position.set(-.1, 1.2, .36); root.add(P.hand);
+  root.userData = { ...root.userData, cr: L, hips, hg: hd, aL: arm(1), aR: arm(-1), lL: leg(1), lR: leg(-1), LL, P, bn: { head: hd, neck: new T.Group() }, H: { hc: [0, 1.22, 0] }, hd: [hd], t: Math.random() * 9, ph: 0, v: 0 };
+  poseCr(root, 0, {}); return root
+}
+function poseCr(h, dt, o) {
+  const u = h.userData, tv = o.v ?? (o.run || 0) * 5.6; u.v += (tv - u.v) * Math.min(1, dt * 10); const v = u.v, t = u.t += dt, k = Math.min(1, v / 3); u.ph += v * dt * .62; const s = Math.sin(u.ph * PI * 2), c = Math.cos(u.ph * PI * 2), fl = u.cr.f;
+  let lx = s * .75 * k, rx = -s * .75 * k, ax = -s * .7 * k, bx = s * .7 * k, az = .12, bz = -.12, hy = u.LL + Math.abs(c) * .05 * k, lean = .14 * Math.min(1, v / 5), spin = 0;
+  if (o.air) { lx = -.7; rx = .3; ax = -2.2; bx = -2.2; az = .5; bz = -.5 }
+  if (o.sit) { lx = rx = -1.5; hy = u.LL * .55; ax = bx = -.3 }
+  if (o.cheer) { ax = bx = -2.8 + Math.sin(t * 10) * .2 }
+  if (o.wave) { bx = -2.7; bz = -.4 + Math.sin(t * 9) * .4 }
+  if (o.dance) { hy = u.LL + Math.abs(Math.sin(t * 6)) * .1; ax = -2.4 + Math.sin(t * 6) * .8; bx = -2.4 - Math.sin(t * 6) * .8; spin = Math.sin(t * 3) * .6; lx = Math.sin(t * 6) * .3; rx = -lx }
+  if (o.armed && !o.cheer && !o.dance) { bx = -1.45; bz = .25; ax = -1.3; az = -.35 }
+  if (v < .2 && !o.air && !o.sit && !o.dance) hy += Math.sin(t * 2.2) * .008;
+  if (fl) { hy = u.LL + .25 + Math.sin(t * 2.6) * .07; lean *= .5 }
+  u.hips.position.y = hy; u.hips.rotation.set(lean, spin, s * .04 * k); u.lL.rotation.x = lx; u.lR.rotation.x = rx; u.aL.rotation.set(ax, 0, az); u.aR.rotation.set(bx, 0, bz); u.hg.rotation.set(-lean * .5 + (o.talk ? Math.sin(t * 8) * .08 : 0), 0, Math.sin(t * 1.3) * .04);
+  u.lL.visible = u.lR.visible = !fl; if (u.wg) u.wg.rotation.y = Math.sin(t * (o.air ? 14 : 3)) * (o.air ? .4 : .12); if (u.tl) u.tl.rotation.set(Math.sin(t * 2) * .1, Math.sin(t * 3 + u.ph) * .35, 0); if (u.tn) u.tn.children.forEach((m, i) => m.rotation.set(Math.sin(t * 3 + i) * .15, 0, Math.cos(t * 3 + i) * .15))
+}
+{ const m0 = makeHero; makeHero = o => { const id = o.ch9 || MH9.use, c = id && CHI9[id]; if (c && c.cr) return makeCreature(c.cr); return m0(o) } }
+{ const p0 = poseHero; poseHero = (h, dt, o = {}) => h.userData && h.userData.cr ? poseCr(h, dt || 0, o) : p0(h, dt, o) }
+{ const l0 = lodHero; lodHero = (h, d) => h.userData && h.userData.cr ? 0 : l0(h, d) }
