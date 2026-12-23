@@ -700,9 +700,9 @@ const RGM10 = new T.MeshStandardMaterial({ vertexColors: true, roughness: .5, me
 // 9.4 Real animals that walk, trot and run with you: Quaternius "Animated Animal Pack" (CC0).
 // The models are downloaded once from the game's GitHub folder pets/ and kept on the phone.
 const RP10 = { // key: [ar name, en name, price, power, colour of its shots, height]
-  shiba: ['شيبا', 'Shiba Inu', 3000, { ic: '🐕', coin: .05 }, '#ffb35a', 1.25], fox: ['الثعلب', 'Fox', 3500, { ic: '🦊', crit: .03 }, '#ff7a1f', 1.2],
-  husky: ['الهاسكي', 'Husky', 4500, { ic: '🐺', arm: .03, frz: 1 }, '#9fe8ff', 1.35], wolf: ['الذيب', 'Wolf', 6000, { ic: '🐺', dmg: .04, pet: .3 }, '#b0b8c8', 1.4],
-  alpaca: ['الألبكة', 'Alpaca', 5000, { ic: '🦙', shield: 1 }, '#fff0d8', 1.7]
+  shiba: ['شيبا', 'Shiba Inu', 3000, { ic: '🐕', coin: .05 }, '#ffb35a', 1.7], fox: ['الثعلب', 'Fox', 3500, { ic: '🦊', crit: .03 }, '#ff7a1f', 1.65],
+  husky: ['الهاسكي', 'Husky', 4500, { ic: '🐺', arm: .03, frz: 1 }, '#9fe8ff', 1.85], wolf: ['الذيب', 'Wolf', 6000, { ic: '🐺', dmg: .04, pet: .3 }, '#b0b8c8', 1.95],
+  alpaca: ['الألبكة', 'Alpaca', 5000, { ic: '🦙', shield: 1 }, '#fff0d8', 2.2]
 };
 const RPD = {}, RPL = {}; let RPU = 'https://raw.githubusercontent.com/sarbany/razaz-heroes/main/pets/';
 { const N = { ar: { rp10: 'بننزّل الحيوان...', rp10n: 'محتاج نت أول مرة عشان ينزل الحيوان' }, en: { rp10: 'Downloading the animal...', rp10n: 'Needs internet the first time to download this animal' } };
@@ -730,9 +730,11 @@ function rpReady(k) { if (PT && PETS[PT.k] && PETS[PT.k].rp === k) { try { const
     if (!RPL[r] && (scr === 'wear' || scr === 'pets')) toast(t('rp10')); rpLoad(r).catch(() => { if (scr === 'wear') toast(t('rp10n')) }); return m0('dino') } }
 { const p0 = petPose; petPose = function (o, dt, v, fly, at) { const R = o.userData.rp; if (!R) return p0.apply(this, arguments);
     const nw = performance.now(); if (R.t && nw - R.t < 8) return; dt = R.t ? Math.min(.05, (nw - R.t) / 1000) : Math.min(dt, .05); R.t = nw; // one step per frame, real time
-    R.v = (R.v || 0) + ((v || 0) - (R.v || 0)) * Math.min(1, dt * 6); const sp = R.v, want = at > 0 && R.act.Attack ? 'Attack' : sp > 5 && R.act.Gallop ? 'Gallop' : sp > .35 && R.act.Walk ? 'Walk' : 'Idle';
-    if (want !== R.cur && R.act[want]) { const n = R.act[want], c = R.act[R.cur]; n.reset().play(); if (c) n.crossFadeFrom(c, .3, false); R.cur = want }
-    const a = R.act[R.cur]; if (a) a.timeScale = R.cur === 'Walk' ? Math.min(1.15, Math.max(.7, sp / 2.2)) : R.cur === 'Gallop' ? Math.min(1.1, Math.max(.8, sp / 7)) : 1; R.mix.update(dt) } }
+    R.v = (R.v || 0) + ((v || 0) - (R.v || 0)) * Math.min(1, dt * 5); const sp = R.v, hw = RP10[R.k][5] * (o.scale.x || 1), wN = 1.1 * hw, gN = 3.3 * hw; // natural walk and run speed for this size
+    if (at > 0 && sp < .6 && R.act.Attack && !(R.atk > 0)) R.atk = .9; R.atk = (R.atk || 0) - dt;
+    const want = R.atk > 0 ? 'Attack' : sp < .3 ? 'Idle' : sp < wN * 1.9 || !R.act.Gallop ? 'Walk' : 'Gallop';
+    if (want !== R.cur && R.act[want]) { const n = R.act[want], c = R.act[R.cur]; n.reset().play(); if (c) n.crossFadeFrom(c, .35, false); R.cur = want }
+    const a = R.act[R.cur]; if (a) a.timeScale = R.cur === 'Walk' ? Math.min(1.25, Math.max(.75, sp / wN)) : R.cur === 'Gallop' ? Math.min(1.2, Math.max(.8, sp / gN)) : 1; R.mix.update(dt) } }
 
 ;// ===== snd10d.js =====
 // action clicks and mode-start sounds: Kenney Sci-fi, Impact, Interface and Digital Audio packs (CC0)
