@@ -1,6 +1,6 @@
 // New versions arrive by themselves (UpCore.java on the phone). This side shows progress and switches when nobody is in a mission.
-const GAME_V = 21, UP = window.RazazUp; // GAME_V is raised by publish.sh
-const GAME_N = '8.0'; // the name players see, set by publish.sh
+const GAME_V = 22, UP = window.RazazUp; // GAME_V is raised by publish.sh
+const GAME_N = '8.1'; // the name players see, set by publish.sh
 const UPS = {"ar": ["بننزّل تحديث جديد {n}٪", "النسخة الجديدة جاهزة!", "لازم كل الموبايلات تبقى على نفس إصدار اللعبة"], "en": ["Downloading an update {n}%", "The new version is ready!", "All phones need the same game version"], "fr": ["Mise à jour en cours {n} %", "La nouvelle version est prête !", "Tous les téléphones doivent avoir la même version"], "es": ["Descargando actualización {n} %", "¡La nueva versión está lista!", "Todos los teléfonos necesitan la misma versión"], "pt": ["Baixando atualização {n}%", "A nova versão está pronta!", "Todos os celulares precisam da mesma versão"], "tr": ["Güncelleme iniyor %{n}", "Yeni sürüm hazır!", "Tüm telefonlarda aynı sürüm olmalı"], "ru": ["Загрузка обновления {n}%", "Новая версия готова!", "На всех телефонах нужна одна версия игры"], "id": ["Mengunduh pembaruan {n}%", "Versi baru sudah siap!", "Semua ponsel harus memakai versi yang sama"], "ja": ["アップデート中 {n}%", "あたらしいバージョンのじゅんびができたよ！", "みんなおなじバージョンにしてね"], "ko": ["업데이트 받는 중 {n}%", "새 버전이 준비됐어요!", "모든 휴대폰의 게임 버전이 같아야 해요"]};
 for (const l in UPS) ['upGet', 'upReady', 'verDiff'].forEach((k, i) => STR[l][k] = UPS[l][i]);
 let upDone = 0; function upTick() {
