@@ -12,7 +12,7 @@ const RMAP = 21, REAL = { // map number -> look
 };
 for (const k in REAL) MAPS[k] = { ...(MAPS[k] || {}), sky: REAL[k].sky, sun: REAL[k].sun, sea: null, g: [{ asphalt: '#56585c', sand: '#c9a873', dirt: '#6f6a4c', snow: '#dfe6ee', concrete: '#8f8a82' }[REAL[k].g], '#888', '#aaa'], enemy: '#5b4636', mud: '#8a7f95', fall: '#ffffff', hemi: [REAL[k].sky[1], '#8a7c66'], side: ['#888', '#666', '#444'], path: '#999', real: 1 };
 const RT = { img: {}, tex: {} }; RT.ready = Promise.all(Object.keys(MTX).map(k => new Promise(r => { const i = new Image(); RT.img[k] = i; i.onload = i.onerror = r; i.src = MTX[k] })));
-const rTex = k => RT.tex[k] || (RT.tex[k] = (() => { const t = new T.Texture(RT.img[k]); if (k[0] !== 'n') t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true; return t })());
+const rTex = k => RT.tex[k] || (RT.tex[k] = (() => { const t = new T.Texture(RT.pick ? RT.pick(RT.img[k]) : RT.img[k]); if (k[0] !== 'n') t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true; return t })());
 const RGH = { asphalt: .92, concrete: .85, plaster: .93, brick: .9, sand: 1, dirt: 1, snow: .75, steel: .5, plate: .45, planks: .78, cloth: .95, bark: .95, grass: 1, rock: .9, tile: .35 }, MTL = { steel: .35, plate: .45 };
 const rMat = k => G$('rm' + k, () => new T.MeshStandardMaterial({ map: rTex('m_' + k), normalMap: rTex('n_' + k), normalScale: new T.Vector2(1, 1), vertexColors: true, roughness: RGH[k], metalness: MTL[k] || 0, envMapIntensity: .75 }));
 const fMat = k => G$('fm' + k, () => new T.MeshStandardMaterial({ map: rTex('f_' + k), vertexColors: true, alphaTest: .45, side: T.DoubleSide, roughness: .85, envMapIntensity: .5 }));

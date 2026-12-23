@@ -59,8 +59,9 @@ const Au = (() => {
     wake() { try { if (!ac) { graph(new (window.AudioContext || window.webkitAudioContext)()); timer = setInterval(tick, 45) } if (ac.state === 'suspended' && !document.hidden) ac.resume() } catch (e) { } },
     sleep() { if (ac) ac.suspend() }, song(n) { want = n }, get playing() { return song },
     at(dx, dz, yaw, n, a) { // the same effect from a place in the world: softer with distance, left or right
-      if (!ac || ac.state !== 'running' || !set.sfx) return; const d = Math.hypot(dx, dz), s0 = sg, v = ac.createGain(), p = ac.createStereoPanner ? ac.createStereoPanner() : null; v.gain.value = Math.min(1, 5 / (4 + d)) * .9; if (p) { p.pan.value = Math.max(-.8, Math.min(.8, -(dx * Math.cos(yaw) - dz * Math.sin(yaw)) / (d + 2))); v.connect(p).connect(s0) } else v.connect(s0); sg = v; try { FX[n](ac.currentTime, a) } finally { sg = s0 } setTimeout(() => { v.disconnect(); p && p.disconnect() }, 2500) },
-    fx(n, a) { if (!ac || ac.state !== 'running' || !set.sfx) return; FX[n](ac.currentTime, a) },
+      if (!ac || ac.state !== 'running' || !set.sfx) return; const d = Math.hypot(dx, dz), s0 = sg, v = ac.createGain(), p = ac.createStereoPanner ? ac.createStereoPanner() : null; v.gain.value = Math.min(1, 5 / (4 + d)) * .9; if (p) { p.pan.value = Math.max(-.8, Math.min(.8, -(dx * Math.cos(yaw) - dz * Math.sin(yaw)) / (d + 2))); v.connect(p).connect(s0) } else v.connect(s0); sg = v; try { if (!(this.hook && this.hook(n, a, ac, sg))) FX[n](ac.currentTime, a) } finally { sg = s0 } setTimeout(() => { v.disconnect(); p && p.disconnect() }, 2500) },
+    hook: null, get ctx() { return ac }, get out() { return sg },
+    fx(n, a) { if (!ac || ac.state !== 'running' || !set.sfx) return; if (this.hook && this.hook(n, a, ac, sg)) return; FX[n](ac.currentTime, a) },
     async test(n, sec) { const old = [ac, mg, sg, noise], c = new OfflineAudioContext(1, 22050 * sec, 22050); graph(c); const S = SONGS[n], q = 60 / S.bpm / 4; for (let i = 0; i * q < sec; i++) step(S, i, i * q); const r = (await c.startRendering()).getChannelData(0);[ac, mg, sg, noise] = old; let p = 0, e = 0; for (const x of r) { p = Math.max(p, Math.abs(x)); e += x * x } return { peak: +p.toFixed(2), rms: +Math.sqrt(e / r.length).toFixed(3) } }
   }
 })();
