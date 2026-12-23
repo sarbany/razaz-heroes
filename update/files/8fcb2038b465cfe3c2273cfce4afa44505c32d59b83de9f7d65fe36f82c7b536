@@ -167,14 +167,6 @@ svg{display:block;width:1.5rem;height:1.5rem}i{font-style:normal}img{display:blo
 <script src="heroes9.js"></script>
 <script src="creatures9.js"></script>
 <script src="souk9.js"></script>
-<script src="tower9.js"></script>
-<script src="online9.js"></script>
-<script src="fix9.js"></script>
-<script src="chal9.js"></script>
-<script src="toon9.js"></script>
-<script src="ultra9.js"></script>
-<script src="pets9.js"></script>
-<script src="fount9.js"></script>
-<script src="cloth9.js"></script>
+<script src="pack9.js"></script>
 </body>
 </html>
