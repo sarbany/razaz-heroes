@@ -1,0 +1,9 @@
+{
+  "goal": 40,
+  "time": 480,
+  "difficulty": 0.5,
+  "motd": "",
+  "guns": [
+    {"id": "m4a1"}, {"id": "ak47"}, {"id": "mp5"}, {"id": "spas"}, {"id": "awm"}, {"id": "deagle"}
+  ]
+}
